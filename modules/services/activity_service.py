@@ -297,6 +297,7 @@ def get_user_search_history(
     conn: sqlite3.Connection,
     user_id: int,
     limit: int = 50,
+    include_drafted: bool = False,
 ) -> list[dict[str, Any]]:
     rows = conn.execute(
         """SELECT search_id, search_query, search_mode, search_filters, result_count, created_at
@@ -306,7 +307,92 @@ def get_user_search_history(
         LIMIT ?""",
         (user_id, max(1, min(limit, 200))),
     ).fetchall()
-    return [dict(r) for r in rows]
+    searches = [dict(r) for r in rows]
+    if not searches:
+        return searches
+
+    has_shp = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='search_history_posts'"
+    ).fetchone()
+    if not has_shp:
+        return searches
+
+    search_ids = [int(s["search_id"]) for s in searches]
+    placeholders = ",".join("?" for _ in search_ids)
+    post_rows = conn.execute(
+        f"""SELECT
+                shp.history_post_id,
+                shp.search_id,
+                shp.user_id,
+                shp.source_key,
+                shp.search_mode,
+                shp.job_id,
+                shp.business_lead_id,
+                shp.post_url,
+                shp.activity_urn,
+                shp.linkedin_author,
+                COALESCE(j.job_title, shp.job_title) AS job_title,
+                COALESCE(j.company_name, shp.company_name) AS company_name,
+                COALESCE(j.location, shp.location) AS location,
+                shp.date_text,
+                shp.original_content,
+                shp.extraction_status,
+                shp.error_message,
+                shp.draft_status,
+                shp.draft_id,
+                shp.removed_from_history,
+                shp.drafted_at,
+                shp.created_at,
+                shp.updated_at,
+                uja.status AS activity_status,
+                uja.activity_id AS activity_id,
+                (SELECT ed.draft_id
+                 FROM email_drafts ed
+                 JOIN user_job_activity uja2 ON uja2.activity_id = ed.job_activity_id
+                 WHERE ed.user_id = shp.user_id AND uja2.job_id = shp.job_id
+                 ORDER BY ed.draft_id DESC LIMIT 1) AS active_job_draft_id
+            FROM search_history_posts shp
+            LEFT JOIN job_requirements j ON j.id = shp.job_id
+            LEFT JOIN user_job_activity uja ON uja.user_id = shp.user_id AND uja.job_id = shp.job_id
+            WHERE shp.user_id = ?
+              AND shp.search_id IN ({placeholders})
+            ORDER BY shp.history_post_id DESC""",
+        [user_id, *search_ids],
+    ).fetchall()
+
+    grouped: dict[int, list[dict[str, Any]]] = {sid: [] for sid in search_ids}
+    failed_grouped: dict[int, list[dict[str, Any]]] = {sid: [] for sid in search_ids}
+    drafted_counts: dict[int, int] = {sid: 0 for sid in search_ids}
+
+    for prow in post_rows:
+        item = dict(prow)
+        sid = int(item["search_id"])
+        ext_status = (item.get("extraction_status") or "").upper()
+        has_draft = bool(
+            item.get("removed_from_history") == 1
+            or (item.get("draft_status") or "").upper() == "DRAFTED"
+            or item.get("active_job_draft_id") is not None
+        )
+        if ext_status == "FAILED":
+            failed_grouped[sid].append(item)
+            continue
+        if ext_status == "REJECTED":
+            continue
+        if has_draft:
+            drafted_counts[sid] += 1
+            if not include_drafted:
+                continue
+        grouped[sid].append(item)
+
+    for s in searches:
+        sid = int(s["search_id"])
+        s["posts"] = grouped[sid]
+        s["failed_posts"] = failed_grouped[sid]
+        s["retained_count"] = len(grouped[sid])
+        s["drafted_count"] = drafted_counts[sid]
+        s["failed_count"] = len(failed_grouped[sid])
+
+    return searches
 
 
 def get_user_activity_feed(

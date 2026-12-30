@@ -1,43 +1,49 @@
 {
     "search_mode": "RECRUITMENT",
-    "workflow_mode": "DATA_ANALYST",
-    "search_intent": "Discover data analyst job opportunities and relevant candidates in the USA",
+    "workflow_mode": "FULL_TIME_RECRUITMENT",
+    "search_intent": "Find junior database developer job opportunities and candidates",
     "industry": null,
     "target_roles": [
-        "Data Analyst"
+        "Database Developer",
+        "Junior Database Developer"
     ],
     "related_roles": [],
     "target_audiences": [],
     "desired_commercial_roles": [],
-    "required_skills": [],
-    "employment_type": [],
+    "required_skills": [
+        "SQL",
+        "Database Management",
+        "Database Design"
+    ],
+    "employment_type": [
+        "Full-time"
+    ],
     "contract_type": [],
     "location": {
         "country": "USA",
         "regions": [],
         "raw_text": null
     },
-    "experience_requirement": null,
+    "experience_requirement": "Junior",
     "work_authorization": null,
-    "opportunity_type": null,
+    "opportunity_type": "Job Opportunities",
     "contact_designations": {
         "explicit": [],
         "suggested": []
     },
     "search_queries": [
-        "Data Analyst job opportunities USA",
-        "Data Analyst recruitment USA",
-        "Hiring Data Analyst USA",
-        "Data Analyst positions USA",
-        "Recruit Data Analyst USA",
-        "Data Analyst requirements USA",
-        "Data Analyst resumes USA",
-        "Top Data Analysts USA"
+        "Junior Database Developer SQL USA",
+        "Junior Database Developer Database Management USA",
+        "Junior Database Developer Database Design USA",
+        "Database Developer Junior USA",
+        "Database Developer SQL USA",
+        "Database Developer Database Management USA",
+        "Database Developer Database Design USA"
     ],
     "exclusion_signals": [],
     "search_time_window": null,
     "needs_clarification": false,
     "clarification_reason": null,
-    "original_query": "Data Analyst",
+    "original_query": "Junior Database Developer",
     "candidate_years": 1.5
 }

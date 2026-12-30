@@ -1,119 +1,374 @@
 [
   {
-    "author": "",
-    "profile_url": null,
-    "group_name": "C2C and W2 positions/ Direct clients/ Implementation Partners/All Over USA",
-    "date": "2w •",
-    "content": "🚀 We're Hiring: Data Scientist / Analyst – Oncology Data Product SME 📍 Location: Remote (USA) We are looking for an experienced Healthcare Data Scientist / Analyst with strong SQL skills and hands-on healthcare data experience. Oncology data expertise is highly preferred. Key Responsibilities & Skills: Advanced SQL: complex joins, CTEs, window functions, data manipulation and analysis. Healthcare data: EHR, Epic (Clarity/Caboodle), Cerner, medical and pharmacy claims. Clinical coding: ICD-10, CPT, HCPCS, NDC, RxNorm, LOINC and SNOMED CT. Oncology data: ICD-O-3, AJCC TNM staging, SEER, cancer registries, biomarkers and treatment regimens. Patient cohort development, outcomes analysis and time-to-event analysis (OS/PFS, Kaplan-Meier). Python (Pandas) or R for data cleaning and analysis. Power BI / Tableau dashboards and reporting. HIPAA compliance, PHI handling, data quality and governance. Strong communication, documentation and stakeholder collaboration. Preferred Qualifications: 5+ years of healthcare analytics experience, ideally including oncology. Experience with Flatiron Health, Epic Beacon, cancer registries or oncology real-world data. Knowledge of OMOP CDM, HL7 FHIR, mCODE, SAS/R, HEOR or clinical research. Epic, CTR/ODS, Power BI or Tableau certifications are a plus. Minimum Experience: 3+ years in data analysis, including at least 2 years working with healthcare data. 📩 Interested candidates: Please share your updated resume to Mail:shylu@equitasitinc.com #Hiring #DataScientist #DataAnalyst #OncologyData #HealthcareAnalytics #SQL #Epic #HealthcareIT #ClinicalData #McKesson #RemoteJobs #C2C",
-    "activity_urn": "urn:li:activity:7536510507353280512",
-    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7536510507353280512/",
-    "emails": [
-      "shylu@equitasitinc.com"
-    ],
-    "search_query": "Hiring Data Analyst USA",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:03:23",
-    "match_validation": {
-      "match_status": "INVALID",
-      "match_score": 35,
-      "industry_match": true,
-      "location_match": true,
-      "intent_match": true,
-      "role_match": false,
-      "reason": "Job requires more experience than candidate's 1.5 years.",
-      "matched_evidence": [
-        "data",
-        "hiring",
-        "looking for",
-        "c2c",
-        "USA"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "INVALID",
-    "match_score": 35
-  },
-  {
-    "author": "Shylaja Sadanandam •",
-    "profile_url": "https://www.linkedin.com/in/shylaja-sadanandam-8b695125b/",
+    "author": "Abdulla AlZahmi •",
+    "profile_url": "https://www.linkedin.com/in/abdulla-alzhmei/",
     "group_name": "",
-    "date": "2w •",
-    "content": "🚀 We're Hiring: Data Scientist / Analyst – Oncology Data Product SME 📍 Location: Remote (USA) We are looking for an experienced Healthcare Data Scientist / Analyst with strong SQL skills and hands-on healthcare data experience. Oncology data expertise is highly preferred. Key Responsibilities & Skills: Advanced SQL: complex joins, CTEs, window functions, data manipulation and analysis. Healthcare data: EHR, Epic (Clarity/Caboodle), Cerner, medical and pharmacy claims. Clinical coding: ICD-10, CPT, HCPCS, NDC, RxNorm, LOINC and SNOMED CT. Oncology data: ICD-O-3, AJCC TNM staging, SEER, cancer registries, biomarkers and treatment regimens. Patient cohort development, outcomes analysis and time-to-event analysis (OS/PFS, Kaplan-Meier). Python (Pandas) or R for data cleaning and analysis. Power BI / Tableau dashboards and reporting. HIPAA compliance, PHI handling, data quality and governance. Strong communication, documentation and stakeholder collaboration. Preferred Qualifications: 5+ years of healthcare analytics experience, ideally including oncology. Experience with Flatiron Health, Epic Beacon, cancer registries or oncology real-world data. Knowledge of OMOP CDM, HL7 FHIR, mCODE, SAS/R, HEOR or clinical research. Epic, CTR/ODS, Power BI or Tableau certifications are a plus. Minimum Experience: 3+ years in data analysis, including at least 2 years working with healthcare data. 📩 Interested candidates: Please share your updated resume to Mail:shylu@equitasitinc.com #Hiring #DataScientist #DataAnalyst #OncologyData #HealthcareAnalytics #SQL #Epic #HealthcareIT #ClinicalData #McKesson #RemoteJobs #C2C",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [
-      "shylu@equitasitinc.com"
-    ],
-    "search_query": "Hiring Data Analyst USA",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:03:28",
-    "match_validation": {
-      "match_status": "INVALID",
-      "match_score": 35,
-      "industry_match": true,
-      "location_match": true,
-      "intent_match": true,
-      "role_match": false,
-      "reason": "Job requires more experience than candidate's 1.5 years.",
-      "matched_evidence": [
-        "data",
-        "hiring",
-        "looking for",
-        "c2c",
-        "USA"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "INVALID",
-    "match_score": 35
-  },
-  {
-    "author": "Boini Jaya Prakash •",
-    "profile_url": "https://www.linkedin.com/in/boini-jaya-prakash-42b71148/",
-    "group_name": "",
-    "date": "2w •",
-    "content": "📢 Hiring: Data Analyst – Power BI / Reporting Location: Kansas City, USA (onsite) Experience: 8+ Years Overall Relevant Experience: 5+ Years in BI / Reporting Work Shift: US Central Time 🔹 Mandatory Technical Skills Strong SQL skills for querying, analysis and data validation. Hands-on Power BI development. Power BI – DAX, Data Modeling, Reports & Dashboards. Data Analysis and Validation. Reporting Requirements Gathering. Data Reconciliation. Strong Microsoft Excel skills. 🔹 Good-to-Have Skills InEight or Construction / EPC Project Controls Data. Microsoft Fabric. REST APIs. Python. Azure Data Services. 🔹 Key Responsibilities Inventory existing InEight-based reports, data sources, business rules and users. Gather and document reporting requirements, KPIs and metric definitions. Analyze InEight data, including cost, schedule, contract and progress. Validate and reconcile data between legacy reports and the new platform. Develop Power BI reports and dashboards using agreed semantic models. Write SQL queries for analysis, testing and data validation. Support UAT, cutover and user training. Maintain report catalogues, data dictionaries and business rules. Identify data quality issues and coordinate with architects and engineers for resolution. 🔹 Required Experience 8+ years of experience in Data Analysis / Business Intelligence. 5+ years of hands-on Power BI development. Strong SQL and Power BI expertise. Experience in requirements gathering, data validation, reconciliation and reporting. Excellent communication skills and attention to detail. 📩 Interested candidates: Please share your updated resume at aaron@narveetech.com & aaron@singularanalysts.com #Hiring #DataAnalyst #PowerBI #SQL #DAX #BusinessIntelligence #DataAnalytics #DataReporting #DataVisualization #DataModeling #MicrosoftExcel #MicrosoftFabric #Azure #DataValidation #DataReconciliation #EPC #ConstructionTechnology #USITStaffing #C2C #KansasCityJobs #OnsiteJobs",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [
-      "aaron@narveetech.com",
-      "aaron@singularanalysts.com"
-    ],
-    "search_query": "Hiring Data Analyst USA",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:03:32",
-    "match_validation": {
-      "match_status": "INVALID",
-      "match_score": 35,
-      "industry_match": true,
-      "location_match": true,
-      "intent_match": true,
-      "role_match": false,
-      "reason": "Job requires more experience than candidate's 1.5 years.",
-      "matched_evidence": [
-        "data",
-        "hiring",
-        "c2c",
-        "analyst",
-        "USA"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "INVALID",
-    "match_score": 35
-  },
-  {
-    "author": "Anjali S •",
-    "profile_url": "https://www.linkedin.com/in/anjali-s-655995389/",
-    "group_name": "",
-    "date": "3d •",
-    "content": "MIS Analyst and Data Analyst are not interchangeable job titles. I have noticed many companies advertising MIS Analyst positions with responsibilities such as SQL, Power BI, dashboard development and data analysis. These are responsibilities of a Data Analyst. I recently came across a job posting that specifically required 2 to 5 years of experience, with the designation Data Analyst on paper being mandatory. So, someone could spend years performing Data Analyst responsibilities under an MIS Analyst designation and still not qualify for a Data Analyst position elsewhere. Isn't that contradictory? I think there's a need for better clarity and understanding of these roles during recruitment. If you're hiring for a Data Analyst role, advertise it as one. Don't bundle Data Analyst responsibilities under an MIS Analyst title. The designation shouldn't become a barrier to recognising relevant work experience. #DataAnalyst #MISAnalyst #DataAnalytics #HRRecruitment #Hiring",
+    "date": "1w •",
+    "content": "أنا مواطن إماراتي، أبحث حالياً عن وظيفة ومتاح للانضمام فوراً. بصفتي معيلاً لأسرة، أنا ملتزم تماماً بتقديم التفاني، والاستقرار، وأخلاقيات العمل القوية في دوري الوظيفي القادم. أمتلك 6 سنوات من الخبرة العملية كمسؤول أول قواعد بيانات وأخصائي بنية تحتية لتقنية المعلومات، حيث عملت سابقاً في جهة مرموقة هي وزارة شؤون الرئاسة. تشمل خبراتي الأساسية ما يلي: • إدارة قواعد البيانات والتوافر العالي (High Availability) • خوادم ويندوز (2016–2025)، لينكس، و VMware vSphere • البنية التحتية للشبكات (سيسكو كور سويتش، راوترات، VLANs) وجدران الحماية Palo Alto • Active Directory، وتجميع تجاوز الفشل (Failover Clustering)، وأمن المعلومات في مركز العمليات الأمنية (SOC). أبحث بنشاط عن فرص وظيفية كمسؤول أول قواعد بيانات، أو أخصائي بنية تحتية لتقنية المعلومات، أو رئيس قسم تقنية المعلومات في أبوظبي أو في مختلف أنحاء دولة الإمارات. سأكون ممتناً جداً لأي دعم من خلال إعادة النشر أو الإشارة إلى مديري التوظيف ومسؤولي الاستقطاب في شبكتكم. سيرتي الذاتية جاهزة عند الطلب. I am a UAE National, currently looking for a job and available to join immediately. As someone supporting a family, I am deeply committed to bringing dedication, stability, and strong work ethics to my next role. I bring 6 years of hands-on experience as a Senior Database Administrator & IT Infrastructure Specialist, having previously worked with prestigious entities Ministry of Presidential Affairs. My core expertise includes: • Database Administration & High Availability • Windows Servers (2016–2025), Linux & VMware vSphere • Network Infrastructure (Cisco Core Switches, Routers, VLANs) & Palo Alto Firewalls • Active Directory, Failover Clustering & SOC Information Security. I am actively looking for opportunities as a Senior Database Administrator, IT Infrastructure Specialist, or IT Section Head in Abu Dhabi or across the UAE. Any support by reposting or tagging hiring managers and recruiters in your network would be greatly appreciated. My CV is ready upon request. #Emiratisation #UAENational #OpenToWork #AbuDhabiJobs #UAEJobs #ITInfrastructure #DatabaseAdministrator #وظائف_أبوظبي #التوطين",
     "activity_urn": null,
     "post_url": null,
     "emails": [],
-    "search_query": "Data Analyst positions USA",
+    "search_query": "Junior Database Developer Database Management USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:04:03",
+    "extracted_at": "2026-12-30T23:21:32",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 45,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Post location (UAE) conflicts with requested location (USA).",
+      "matched_evidence": [
+        "database",
+        "hiring",
+        "looking for"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 45
+  },
+  {
+    "author": "Altaf Hussain •",
+    "profile_url": "https://www.linkedin.com/in/altaf-hussain-data-analyst-econometric/",
+    "group_name": "",
+    "date": "1d •",
+    "content": "Building authority with data engineers, recruiters, and career-changers. In December 2026, Swedish employers aren’t hiring “just dashboard builders” anymore. Scan Stockholm’s live data job listings right now and the pattern is impossible to miss, roles at companies like Vattenfall, Epidemic Sound, TV4, H&M, and Swedbank increasingly blur the line between Data Analyst, Analytics Engineer, and AI/LLM-literate problem solver. The baseline stack that keeps showing up: SQL + Modeling: CTEs, window functions, star schemas, and RFM segmentation Modern ELT: API ingestion (Azure Data Factory) → Snowflake (Bronze/Silver/Gold) → dbt tests & lineage → GitHub version control Verified AI workflows: Using LLMs/agentic BI to accelerate drafting, while keeping human-in-the-loop row-level validation Business framing: Knowing why the metric matters before touching Python or Power BI After years in economics, trade policy, operations, and IT support, I’m documenting my full transition into this modern stack at Hyper Island in Stockholm, sharing the wins, the broken pipelines, and the exact trade-offs. Hit Follow for real-world SQL, dbt, BI, and economics breakdowns. Hiring managers in the Nordics: what’s the #1 skill gap you see in junior/mid-level Data Analyst portfolios this year? #DataEngineering #AnalyticsEngineering #dbt #Snowflake #DataAnalyst #StockholmJobs #CareerPivot #HyperIsland",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:35",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 45,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Post location (SWEDEN) conflicts with requested location (USA).",
+      "matched_evidence": [
+        "sql",
+        "hiring",
+        "engineer",
+        "analyst"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 45
+  },
+  {
+    "author": "Mohan Nayak •",
+    "profile_url": "https://www.linkedin.com/in/mohan-nayak-49954392/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "#Deloitte Data Analyst SQL Scenario Based Interview questions for 0-3Years of experience. 1. Find the second-highest salary without using LIMIT. 2. Find duplicate email addresses in an Employee table. 3. Find employees earning more than their managers. 4. Find the highest-paid employee in each department. 5. Find customers who never placed an order. 6. Delete duplicate records while keeping one copy. 7. Find the third-highest distinct salary. 8. Find employees who joined in the last 30 days. 9. Find departments having more than 5 employees. 10. Find users who logged in for 3 consecutive days. 11. Find products that were never sold. 12. Find the latest order placed by each customer. 13. Find employees earning more than their department's average salary. 14. Find customers who place more than 3 orders in a month. 15. Find missing employee IDs in a sequence. Important SQL concepts to master: - JOINs - GROUP BY & HAVING - Subqueries - CTEs - Window Functions - ROW_NUMBER(), RANK(), DENSE_RANK() - EXISTS & NOT EXISTS - CASE WHEN - Indexes - Transactions Don't just memorize SQL syntax. Understand how to solve real world database problems. Which question would you struggle to answer in interview? #SQL #interviews #Deloitte #Hiring #freshers #bangalore #hyderabad #python #powerbi #developer #dataanalyst #bangalore",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:55",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 45,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Post location (INDIA) conflicts with requested location (USA).",
+      "matched_evidence": [
+        "database",
+        "sql",
+        "hiring",
+        "interview",
+        "developer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 45
+  },
+  {
+    "author": "Nigar M. Aghayeva🫆 •",
+    "profile_url": "https://www.linkedin.com/in/nigar-aghayefa/",
+    "group_name": "",
+    "date": "2d •",
+    "content": "I made the roadmap I wish I had when I started. It's free. When I was learning, nobody told me what to learn first, what comes next, or what to ignore. So I jumped between tutorials, and nothing connected. This roadmap fixes the order. Six stages, from your first SELECT to real business cases: Read one table Summarise Join tables Clean messy data Think in steps Solve real cases The carousel shows the overview. The full PDF has examples and practice tasks for every stage, plus a list of what you can skip for now. The PDF is in NerdBase, my free Telegram channel. Comment ROADMAP and I'll send you the link by message. Know someone who's learning SQL? Share this with them. What are you learning right now?",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:58",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "sql"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "PRAVEEN SINGH •",
+    "profile_url": "https://www.linkedin.com/in/contactpraveensingh/",
+    "group_name": "",
+    "date": "1d •",
+    "content": "𝗜 𝗽𝗿𝗲𝗽𝗮𝗿𝗲𝗱 𝟯𝟬𝟬 𝗶𝗻𝘁𝗲𝗿𝘃𝗶𝗲𝘄 𝗾𝘂𝗲𝘀𝘁𝗶𝗼𝗻𝘀. 𝗜 𝗴𝗼𝘁 𝗿𝗲𝗷𝗲𝗰𝘁𝗲𝗱 𝗼𝗻 𝘁𝗵𝗲 𝗳𝗶𝗿𝘀𝘁 𝗳𝗼𝗹𝗹𝗼𝘄-𝘂𝗽. Interviewer: \"What is a JOIN?\" Me: Perfect definition. ✅ Interviewer: \"Okay, your JOIN increased the row count. Why?\" Me: Silence. ❌ Interviewer: \"What is ETL?\" Me: Extract, Transform, Load. ✅ Interviewer: \"Your pipeline failed at 70%. You rerun it. What happens to the data?\" Me: Silence. ❌ Interviewer: \"What is ADF Copy Activity?\" Me: Perfect answer. ✅ Interviewer: \"Build one pipeline for 100 tables. How?\" Me: Silence. ❌ 𝗧𝗵𝗮𝘁 𝗱𝗮𝘆 𝗜 𝘂𝗻𝗱𝗲𝗿𝘀𝘁𝗼𝗼𝗱 𝘁𝗵𝗲 𝗴𝗮𝗺𝗲: 𝗖𝗮𝗻𝗱𝗶𝗱𝗮𝘁𝗲𝘀 𝗽𝗿𝗲𝗽𝗮𝗿𝗲 𝗳𝗼𝗿 𝗤𝘂𝗲𝘀𝘁𝗶𝗼𝗻 𝟭. 𝗜𝗻𝘁𝗲𝗿𝘃𝗶𝗲𝘄𝗲𝗿𝘀 𝗵𝗶𝗿𝗲 𝗼𝗻 𝗤𝘂𝗲𝘀𝘁𝗶𝗼𝗻 𝟮. That is 𝗘𝗫𝗣𝗘𝗖𝗧𝗔𝗧𝗜𝗢𝗡 ↔ 𝗥𝗘𝗔𝗟𝗜𝗧𝗬. This 𝟭𝟯-𝗽𝗮𝗴𝗲 𝗗𝗮𝘁𝗮 𝗘𝗻𝗴𝗶𝗻𝗲𝗲𝗿 𝗜𝗻𝘁𝗲𝗿𝘃𝗶𝗲𝘄 𝗚𝘂𝗶𝗱𝗲 breaks it down for: 𝗦𝗤𝗟 • 𝗣𝘆𝘁𝗵𝗼𝗻 • 𝗘𝗧𝗟/𝗘𝗟𝗧 • 𝗔𝗗𝗙 • 𝗦𝗽𝗮𝗿𝗸 • 𝗗𝗮𝘁𝗮 𝗠𝗼𝗱𝗲𝗹𝗶𝗻𝗴 • 𝗪𝗮𝗿𝗲𝗵𝗼𝘂𝘀𝗶𝗻𝗴 • 𝗖𝗹𝗼𝘂𝗱 • 𝗦𝘆𝘀𝘁𝗲𝗺 𝗗𝗲𝘀𝗶𝗴𝗻 🔥 𝗦𝗤𝗟 𝗥𝗲𝗮𝗹𝗶𝘁𝘆 Don't just write the query. State the grain. Explain duplicates. Validate counts. 🔥 𝗣𝘆𝘁𝗵𝗼𝗻 𝗥𝗲𝗮𝗹𝗶𝘁𝘆 20 million records? Generators > Lists. Chunks > Memory crash. 🔥 𝗘𝗧𝗟 𝗥𝗲𝗮𝗹𝗶𝘁𝘆 Idempotent. Restartable. Observable. 𝗔 𝗽𝗶𝗽𝗲𝗹𝗶𝗻𝗲 𝘁𝗵𝗮𝘁 𝗰𝗮𝗻'𝘁 𝗯𝗲 𝗿𝗲𝗿𝘂𝗻 𝘀𝗮𝗳𝗲𝗹𝘆 𝗶𝘀 𝗻𝗼𝘁 𝗽𝗿𝗼𝗱𝘂𝗰𝘁𝗶𝗼𝗻-𝗿𝗲𝗮𝗱𝘆. 🔥 𝗔𝗗𝗙 𝗥𝗲𝗮𝗹𝗶𝘁𝘆 1 metadata-driven pipeline > 100 copy-paste pipelines. And the formula senior engineers use for every answer: 𝗖𝗹𝗮𝗿𝗶𝗳𝘆 → 𝗗𝗲𝘀𝗶𝗴𝗻 → 𝗧𝗿𝗮𝗱𝗲-𝗼𝗳𝗳𝘀 → 𝗩𝗮𝗹𝗶𝗱𝗮𝘁𝗲 𝗦𝘁𝗼𝗽 𝗺𝗲𝗺𝗼𝗿𝗶𝘇𝗶𝗻𝗴 𝗱𝗲𝗳𝗶𝗻𝗶𝘁𝗶𝗼𝗻𝘀. 𝗦𝘁𝗮𝗿𝘁 𝗽𝗿𝗮𝗰𝘁𝗶𝗰𝗶𝗻𝗴 𝗳𝗼𝗹𝗹𝗼𝘄-𝘂𝗽𝘀. 𝗦𝗮𝘃𝗲 𝘁𝗵𝗶𝘀 𝗰𝗮𝗿𝗼𝘂𝘀𝗲𝗹. 𝗜𝘁 𝘄𝗶𝗹𝗹 𝗰𝗵𝗮𝗻𝗴𝗲 𝗵𝗼𝘄 𝘆𝗼𝘂 𝗽𝗿𝗲𝗽𝗮𝗿𝗲. Be honest 👇 𝗪𝗵𝗲𝗿𝗲 𝗱𝗼 𝘆𝗼𝘂 𝗴𝗲𝘁 𝘀𝘁𝘂𝗰𝗸? 1. First question - definitions 2. Follow-up - why / what if it fails 3. System Design - trade-offs 4. Explaining my own project 𝗝𝗼𝗶𝗻 𝗢𝘂𝗿 𝗙𝗥𝗘𝗘 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 𝗖𝗼𝗺𝗺𝘂𝗻𝗶𝘁𝘆 𝗳𝗼𝗿 𝘁𝗵𝗲 𝗟𝗮𝘁𝗲𝘀𝘁 𝗨𝗽𝗱𝗮𝘁𝗲𝘀, 𝗝𝗼𝗯 𝗢𝗽𝗽𝗼𝗿𝘁𝘂𝗻𝗶𝘁𝗶𝗲𝘀 & 𝗩𝗮𝗹𝘂𝗮𝗯𝗹𝗲 𝗟𝗲𝗮𝗿𝗻𝗶𝗻𝗴 𝗥𝗲𝘀𝗼𝘂𝗿𝗰𝗲𝘀. 🚀 https://lnkd.in/ghnxQ8Mj 𝗙𝗼𝗹𝗹𝗼𝘄 𝗳𝗼𝗿 𝗱𝗮𝗶𝗹𝘆 𝗗𝗮𝘁𝗮 𝗘𝗻𝗴𝗶𝗻𝗲𝗲𝗿𝗶𝗻𝗴 𝗶𝗻𝘁𝗲𝗿𝘃𝗶𝗲𝘄 𝗽𝗿𝗲𝗽 𝘁𝗵𝗮𝘁 𝗮𝗰𝘁𝘂𝗮𝗹𝗹𝘆 𝗴𝗲𝘁𝘀 𝘆𝗼𝘂 𝘀𝗲𝗹𝗲𝗰𝘁𝗲𝗱. #DataEngineering #DataEngineer #SQL #Python #ETL #Azure #InterviewPreparation #ApacheSpark #ADF",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Junior USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:19",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "design",
+        "sql"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "Kasi Vinay Maradugula •",
+    "profile_url": "https://www.linkedin.com/in/kasi-vinay-maradugula/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "Continuing the interview-question series, here are questions collected from real interview experiences for Azure Data Engineer roles requiring 5+ years of experience. Part 57 – SQL Coding: Deduplication & Department-Level Ranking | Interview Questions I. Employee Deduplication Given \"employees(id, first_name, last_name, department_id, salary)\", where \"id\" is the primary key: 1. Write a SQL query to identify duplicate employee records. If \"id\" is unique, which columns should define a duplicate business record? 2. Write a safe SQL query to remove duplicate business records while retaining one representative row. How would you use \"ROW_NUMBER()\" and choose which record to keep? 3. Why is deleting rows based only on duplicate salaries or department IDs dangerous? II. Department-Level Salary Ranking Given \"employees(id, first_name, last_name, department_id, salary)\" and \"departments(id, name, budget)\": 4. Retrieve the employee ID, first name, last name, and department name for employees receiving the second-highest salary in their respective departments. 5. How would the answer differ when using \"RANK()\", \"DENSE_RANK()\", and \"ROW_NUMBER()\"? 6. If multiple employees tie for second-highest salary, how would you ensure all tied employees are returned? III. Student Marks Given \"students(student_id, student_name, standard, subject, marks)\": 7. Retrieve students who have the second-highest marks in each subject. 8. If two students have the same marks, how would you decide whether both should appear in the result? Preparation tip: Clarify whether “second highest” means the second distinct value or the second row after sorting. Also, never delete records until the duplicate definition and retention rule are explicit. #SQL #SQLInterview #WindowFunctions #AzureDataEngineer",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:48",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 35,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
+      "matched_evidence": [
+        "sql",
+        "interview",
+        "engineer",
+        "years of experience",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 35
+  },
+  {
+    "author": "Hyder Ali •",
+    "profile_url": "https://www.linkedin.com/in/hyder-ali-93483912/",
+    "group_name": "",
+    "date": "2w • Edited •",
+    "content": "What happens when a production release involves a 130 GB database, 25+ SQL files, and conflicting versions of database objects? One wrong execution could turn a routine release into a serious production incident. We had to rethink our deployment strategy, rehearse it 7–8 times, and prepare for the possibility of failure. Here's what happened, what we learned, and how we handled it. Read the full story below. #SoftwareEngineering #AzureSQL #DatabaseDeployment #DevOps #SoftwareEngineering #AzureSQL #DatabaseDeployment #DotNet #DevOps #ProductionRelease #Engineering",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:16",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "database",
+        "sql"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "Neha Patil •",
+    "profile_url": "https://www.linkedin.com/in/nehapatil1805/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "Designed and developed a Banking Transaction Monitoring & Analytics solution using Microsoft Azure, focusing on building reliable data pipelines, processing transactional data, and generating actionable business insights. Key Responsibilities: ⚙️ Engineered ETL pipelines using Azure Data Factory to automate data extraction and loading from Azure SQL Database. 🔄 Implemented Full and Incremental Data Loading strategies with watermark-based extraction. ☁️ Integrated Azure Data Lake Storage Gen2 for centralized data storage. 💻 Built data transformation workflows using Azure Databricks and PySpark. 🏗️ Implemented Medallion Architecture (Bronze, Silver, and Gold) using Delta Lake. 📊 Developed analytical datasets for customer, account, branch, and transaction monitoring. 📈 Created interactive Power BI dashboards to track transaction trends, failed transactions, and key business KPIs. 🔗 Managed project code and documentation using Git and GitHub. Technology Stack: Azure SQL Database | Azure Data Factory | ADLS Gen2 | Azure Databricks | PySpark | Delta Lake | Power BI | SQL | Git | GitHub. Project Repository: 🔗 https://lnkd.in/dupBg6ck",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:17",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "database",
+        "sql"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "Venkata Karthik •",
+    "profile_url": "https://www.linkedin.com/in/venkata-karthik-police/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "Over the last few months I've been building something I'm genuinely proud of: a metadata-driven data ingestion platform on AWS. The idea is simple. Managed ELT tools are easy to use, but they're priced by data volume, so the bill grows faster than the business. We wanted the same ease of use, running inside our own cloud. How it works: 🔹 Airflow (MWAA) starts short-lived dlt and Meltano runners on ECS Fargate 🔹 Data lands in S3 and loads into Redshift, with dbt models and tests on top 🔹 Every source, table, column and schedule is configuration in a metadata database, not code 🔹 A web console lets teams add sources, pick tables and track runs, with no SQL, YAML or deploy needed Three things I learned along the way: 1️⃣ Make configuration data, not code. Adding a source should be an edit, not a release. 2️⃣ Keep the engine replaceable. We run two open-source engines behind the same console, so neither one is the product. 3️⃣ Measure before you trust. When we compared the engines head to head, one of them duplicated rows under change data capture and the other didn't. We only found out because we tested it. I'm grateful to the application and DevOps teams who helped take this from an idea to a working pilot. #DataEngineering #AWS #ApacheAirflow #dbt #Redshift #DataPlatform",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:19",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "database",
+        "sql"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "Binod Kumar Singh •",
+    "profile_url": "https://www.linkedin.com/in/binod-kumar-singh-64445b68/",
+    "group_name": "",
+    "date": "1w • Edited •",
+    "content": "3 database replicas. Zero backups. I see this setup more often than you'd think. Someone runs a DELETE without a WHERE clause. In under a second, every replica has the same empty table. Replication protects you when a server dies. It can't help when the data itself goes bad: human error, a bad deploy, ransomware. It just copies the damage, fast. What actually saves you: → Point-in-time backups, stored separately from production → At least one copy that can't be changed or deleted → Restore tests on a schedule. An untested backup is a hope, not a plan. High availability keeps you online. Backups keep you in business. You need both. They solve different problems. 💬 Honest question: when did you last test a restore? #DatabaseHA #DevOps #DataProtection #SRE #DisasterRecovery #Database #DataBackup #CyberSecurity #CloudComputing #DatabaseAdministration",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:20",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "database"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "Mathew Moolayil Varghese •",
+    "profile_url": "https://www.linkedin.com/in/mathewmoolayil/",
+    "group_name": "",
+    "date": "2w •",
+    "content": "Database Enterprise Management – Beyond Database Administration Managing Database in an enterprise organization is much more than database administration. It is about ensuring that business-critical databases remain secure, available, reliable, scalable and performing efficiently. As organizations grow, managing multiple SQL Server instances, business applications, production environments, backups, security, performance and disaster recovery becomes increasingly challenging. A successful enterprise database environment requires more than technical expertise. It requires well-defined standards, structured processes, proactive monitoring and effective governance. The objective is not simply to keep Database running. It is to build a database management framework that minimizes operational risks, prevents unexpected downtime, protects organizational data and supports business continuity. Introducing a new knowledge-sharing series Over the coming weeks, I will be sharing a series of articles covering key areas of SQL Server Enterprise Management, from architecture and governance to advanced database operations and strategic management. The series will focus on practical enterprise scenarios, implementation approaches, operational checklists and industry best practices. My objective is to share practical knowledge and experiences, exchange ideas with fellow database professionals, and explore how organizations can improve their database management practices. I welcome thoughts, experiences and suggestions from fellow DBAs, Database Managers, IT Managers and technology professionals. #SQLServer #DatabaseAdministration #EnterpriseDBA #DatabaseManagement #SQLServerDBA #ITInfrastructure #DatabaseSecurity #HighAvailability #DisasterRecovery #ITGovernance",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:21",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "database",
+        "management",
+        "sql"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "Urmila Rajapurkar •",
+    "profile_url": "https://www.linkedin.com/in/urmila-rajapurkar/",
+    "group_name": "",
+    "date": "4d •",
+    "content": "Day 11 of Learning System Design 🚀 Today's topic: RDBMS (Relational Database Management System) After understanding the challenges of file-based systems, today I explored how relational databases organize and manage data. An RDBMS stores data in tables consisting of rows and columns, with relationships connecting different tables. Some important concepts: 🔹 Primary Key – Uniquely identifies each record. 🔹 Foreign Key – Establishes relationships between tables. 🔹 SQL – Used to query and manage relational data. 🔹 ACID Properties – Help maintain reliable transactions. Popular relational databases include MySQL, PostgreSQL, Oracle, and SQL Server. My takeaway: RDBMS isn't just about storing data in tables. It's about maintaining relationships, consistency, and reliability while managing data. #SystemDesign #RDBMS #Databases #SQL #BackendDevelopment",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:22",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
+      "matched_evidence": [
+        "database",
+        "design",
+        "management",
+        "sql"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 40
+  },
+  {
+    "author": "Praveen Patel •",
+    "profile_url": "https://www.linkedin.com/in/praveen-patel-45194415a/",
+    "group_name": "",
+    "date": "6d • Edited •",
+    "content": "Many Data Engineers with 4 – 10 years of experience prepare extensively for SQL, Python, PySpark, Azure, GCP and AWS services but often leave Data Warehousing and Data Modelling for the last stage. That can become a gap during technical interviews. I have compiled 15 important topics based on Data Engineering interview experiences shared by candidates who recently interviewed with Tata Consultancy Services 1. OLTP vs OLAP and their business applications. 2. Different types of Data Warehouse Architectures. 3. Star Schema and Snowflake Schema. 4. Fact Tables, Dimension Tables and Fact Table Grain. 5. Slowly Changing Dimensions – Type 0, 1, 2 and 3. 6. Implementing SCD Type 2 using SQL MERGE. 7. Handling Multiple Updates for the Same Business Key. 8. Transaction Fact vs Periodic Snapshot Fact. 9. Factless Fact Tables and their applications. 10. Handling Late-Arriving Dimensions. 11. Bridge Tables for Many-to-Many Relationships. 12. Junk, Degenerate and Role-Playing Dimensions. 13. Data Vault vs Dimensional Modelling. 14. Designing a Dimensional Model for an Insurance Application. 15. Historical Data Management and Audit Columns. 𝗜 𝗵𝗮𝘃𝗲 𝗽𝗿𝗲𝗽𝗮𝗿𝗲𝗱 𝗮 𝗰𝗼𝗺𝗽𝗹𝗲𝘁𝗲 𝗔𝘇𝘂𝗿𝗲 𝗗𝗮𝘁𝗮 𝗘𝗻𝗴𝗶𝗻𝗲𝗲𝗿𝗶𝗻𝗴 𝗜𝗻𝘁𝗲𝗿𝘃𝗶𝗲𝘄 𝗞𝗶𝘁 — 𝟭𝟮𝟬𝟬+ 𝗤&𝗔, 𝟭𝟯 𝗘𝘀𝘀𝗲𝗻𝘁𝗶𝗮𝗹 𝗦𝗸𝗶𝗹𝗹𝘀, 𝗢𝗻𝗲 𝗣𝗹𝗮𝗰𝗲. 𝗘𝘃𝗲𝗿𝘆 𝗾𝘂𝗲𝘀𝘁𝗶𝗼𝗻 𝗶𝘀 𝗯𝗮𝘀𝗲𝗱 𝗼𝗻 𝗿𝗲𝗮𝗹 𝗶𝗻𝘁𝗲𝗿𝘃𝗶𝗲𝘄 𝗲𝘅𝗽𝗲𝗿𝗶𝗲𝗻𝗰𝗲𝘀 — 𝟭𝟬𝟬𝟬+ 𝗹𝗲𝗮𝗿𝗻𝗲𝗿𝘀 𝗵𝗮𝘃𝗲 𝗮𝗹𝗿𝗲𝗮𝗱𝘆 𝗲𝗻𝗿𝗼𝗹𝗹𝗲𝗱 👉 𝗚𝗲𝘁 𝘁𝗵𝗲 𝗰𝗼𝗺𝗽𝗹𝗲𝘁𝗲 𝗸𝗶𝘁 𝗵𝗲𝗿𝗲 - https://lnkd.in/dpBtyiKf 🎟️ 𝗨𝘀𝗲 𝗖𝗼𝗱𝗲 - AZUREDATAENG15 to Get 15% OFF If this post helps you, don't forget to LIKE 👍, SAVE 🔖 and SHARE ♻️ with fellow Azure Data Engineers.",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:41",
     "match_validation": {
       "match_status": "INVALID",
       "match_score": 35,
@@ -123,9 +378,9 @@
       "role_match": false,
       "reason": "Job requires more experience than candidate's 1.5 years.",
       "matched_evidence": [
-        "data",
-        "hiring",
-        "analyst",
+        "management",
+        "sql",
+        "interview",
         "years of experience"
       ],
       "validator_engine": "DETERMINISTIC"
@@ -134,17 +389,48 @@
     "match_score": 35
   },
   {
-    "author": "Abdul Samay •",
-    "profile_url": "https://www.linkedin.com/in/abdulsamay/",
+    "author": "Kasi Vinay Maradugula •",
+    "profile_url": "https://www.linkedin.com/in/kasi-vinay-maradugula/",
     "group_name": "",
-    "date": "2w •",
-    "content": "Turning complex data into meaningful business decisions starts with the right skills — and a resume that communicates them effectively. This Data Scientist Resume Sample highlights the essential elements recruiters look for, including Python, SQL, Machine Learning, Predictive Analytics, Statistical Modeling, and Data Visualization. From building predictive models to uncovering patterns in large datasets, a well-structured resume should demonstrate both technical expertise and measurable business impact. Whether you're an experienced Data Scientist or looking to advance your career in data science, make sure your resume reflects the value you bring beyond just technical skills. ☑ ATS-friendly structure ☑ Relevant technical keywords ☑ Achievement-focused experience ☑ Clean, professional formatting #DataScientist #DataScienceResume #TechResume #ATSResume #MachineLearning #Python #DataAnalytics #ResumeWriting #CareerGrowth",
+    "date": "1w •",
+    "content": "Continuing the interview-question series, here are questions collected from real interview experiences for Azure Data Engineer roles requiring 5+ years of experience. Part 60 – Multi-Format Ingestion, Schema Evolution & Unity Catalog | Interview Questions I. Multi-Format Ingestion 1. A data lake contains CSV, Parquet, ORC, and XML files. How would you design one reusable ingestion job to process the different formats and write the results to Unity Catalog tables? 2. How would you handle format-specific parsing, schema definitions, malformed records, and column mapping? 3. How would you design the ingestion process if different formats contain equivalent business data but use different column names or data types? II. Schema Evolution 4. A Delta table has 50 columns today, but tomorrow the source adds two new columns. How would you handle the change safely? 5. If schema evolution is enabled and a new column appears, what happens to historical rows that do not contain that column? 6. How would you distinguish an additive schema change from an incompatible change, such as changing a column's data type? 7. How would you protect curated Silver and Gold tables from unexpected source schema changes? III. Table Design & History 8. A table already exists and the business now requires SCD Type 2. Would you modify the existing table or create a separate historical table? Explain the design considerations. 9. What is the difference between managed and external tables in Unity Catalog, and how does the choice affect storage ownership and lifecycle? 10. How would you make table creation and ingestion repeatable across environments? Preparation tip: Schema evolution should be controlled, not automatically accepted everywhere. Explain which layer allows new columns, how schema changes are validated, and how historical records are represented. #AzureDatabricks #UnityCatalog #DeltaLake #SchemaEvolution",
     "activity_urn": null,
     "post_url": null,
     "emails": [],
-    "search_query": "Data Analyst resumes USA",
+    "search_query": "Database Developer Database Design USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:05:15",
+    "extracted_at": "2026-12-30T23:23:42",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 35,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
+      "matched_evidence": [
+        "design",
+        "interview",
+        "engineer",
+        "years of experience"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 35
+  },
+  {
+    "author": "Udvab Biswas •",
+    "profile_url": "https://www.linkedin.com/in/udvab-biswas/",
+    "group_name": "",
+    "date": "1w • Edited •",
+    "content": "SQL Server Data Warehouse I'm excited to share my SQL Server Data Warehouse Project, where I built a data warehouse to consolidate, clean, transform, and organize data from multiple sources into an analysis-ready structure. Technologies & Concepts Used: • Microsoft SQL Server • SQL (Joins, CTEs, Window Functions, Stored Procedures) • ETL (Extract, Transform, Load) • Data Cleaning & Transformation • Medallion Architecture (Bronze, Silver & Gold Layers) • Data Modeling Key Implementations: • Designed and implemented a multi-layered data warehouse architecture. • Built ETL workflows to load data from different source systems. • Implemented data cleansing, standardization, and transformation. • Integrated data from CRM and ERP source systems. • Developed the Gold Layer with structured, business-ready data for analytical reporting. Key Takeaways: Through this project, I gained practical experience in building data warehouse pipelines, writing complex SQL queries, handling data quality issues, and understanding how raw data is transformed into meaningful information for business analysis. GitHub Repository: https://lnkd.in/dchGGTFd #SQL #SQLServer #DataWarehouse #ETL #DataEngineering #DataAnalytics #MedallionArchitecture #PortfolioProject",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:43",
     "match_validation": {
       "match_status": "INVALID",
       "match_score": 40,
@@ -152,9 +438,9 @@
       "location_match": false,
       "intent_match": false,
       "role_match": false,
-      "reason": "Post does not show sufficient recruitment relevance to 'Data Analyst'.",
+      "reason": "Post does not show sufficient recruitment relevance to 'Junior Database Developer'.",
       "matched_evidence": [
-        "data"
+        "sql"
       ],
       "validator_engine": "DETERMINISTIC"
     },
@@ -162,19 +448,19 @@
     "match_score": 40
   },
   {
-    "author": "Laxmi Kumawat •",
-    "profile_url": "https://www.linkedin.com/in/laxmikumawat27/",
+    "author": "Priyanka kumawat •",
+    "profile_url": "https://www.linkedin.com/in/priyanka-kumawat-8b0761411/",
     "group_name": "",
-    "date": "6mo •",
-    "content": "Top 5 Interview Questions for Senior Data Analysts (18+ Years Experience) | India, UAE, UK, USA, Australia & New Zealand 1. How would you build a data-driven decision-making framework that aligns business strategy, stakeholder expectations, operational goals, and measurable business outcomes? 2. A business unit is reporting declining profitability despite increasing revenue and customer acquisition. How would you investigate the root causes and present actionable recommendations to senior leadership? 3. Describe a situation where you identified a significant business problem or growth opportunity through data analysis. What analytical approach did you use, and what business impact was achieved? 4. How do you leverage SQL, Power BI, Tableau, Python, AI-powered analytics tools, and advanced data modeling techniques to improve decision-making and business performance? 5. If appointed Head of Analytics, Director of Business Intelligence, VP of Data & Analytics, or Chief Data Officer tomorrow, what would be your top priorities during the first 100 days, and how would you measure success after one year? Comment \"Senior Data Analyst\" for detailed answers, analytics frameworks, executive reporting strategies, and interview-winning insights. Follow: Laxmi Kumawat Elite Code Technologies 24 laxmi.010925@gmail.com",
+    "date": "1d •",
+    "content": "Top 5 Advanced SQL Database Developer Interview Questions | 16 Years of Experience 🇮🇳 India | 🇬🇧 UK | 🇺🇸 USA | 🇨🇦 Canada | 🇦🇺 Australia | 🇳🇿 New Zealand Senior SQL Database Developers are expected to design efficient database structures, optimise complex queries, maintain data integrity and resolve critical production issues. 1. Advanced Query Optimisation A business-critical SQL query processes millions of records but takes 40 seconds to execute. How would you analyse execution plans, indexing, joins and statistics to reduce query execution time? 2. Database Performance & Deadlocks Your production database frequently experiences blocking, deadlocks and slow transactions during peak hours. How would you identify the root cause and improve concurrency? 3. Database Architecture & Design You are designing a database for a large enterprise application handling millions of daily transactions. How would you approach normalisation, partitioning, indexing and database scalability? 4. Stored Procedures & Data Processing A complex stored procedure takes several minutes to process daily business transactions. How would you optimise its execution, handle large data volumes and ensure transaction consistency? 5. High Availability & Disaster Recovery Your organisation requires uninterrupted database services with minimal data loss during failures. How would you implement backup strategies, replication, failover and disaster recovery? Comment \"SQL Developer\" for detailed answers and real-world interview insights. Top 100 Interview Q&A PDF is a paid resource. For details, DM me. Follow:Priyanka kumawat priyankakumawat7014@gmail.com Elite Code Technologies 24",
     "activity_urn": null,
     "post_url": null,
     "emails": [
-      "laxmi.010925@gmail.com"
+      "priyankakumawat7014@gmail.com"
     ],
-    "search_query": "Top Data Analysts USA",
+    "search_query": "Database Developer Database Design USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:05:39",
+    "extracted_at": "2026-12-30T23:23:44",
     "match_validation": {
       "match_status": "INVALID",
       "match_score": 35,
@@ -184,9 +470,84 @@
       "role_match": false,
       "reason": "Job requires more experience than candidate's 1.5 years.",
       "matched_evidence": [
-        "data",
+        "database",
+        "design",
+        "sql",
         "interview",
+        "developer",
+        "years of experience",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 35
+  },
+  {
+    "author": "",
+    "profile_url": null,
+    "group_name": "C2C and W2 positions/ Direct clients/ Implementation Partners/All Over USA",
+    "date": "1mo •",
+    "content": "🚨 Hiring: Oracle PL/SQL Developer | 100% Remote 📍 Location: Remote – USA 📅 Duration: 12 Months 💼 Employment Type: Contract 📌 Experience: 5+ Years We are seeking an experienced Oracle PL/SQL Developer / Programmer Analyst with strong hands-on experience in Oracle and SQL Server database development, application enhancements, performance optimization, and production support. Required Skills: 5+ years of hands-on Oracle PL/SQL and SQL development experience. Strong expertise in complex SQL queries, stored procedures, packages, functions, and cursors. Experience with Oracle 19c or higher. Experience with Microsoft SQL Server 2016 or higher. Strong database performance tuning, troubleshooting, and debugging skills. Experience with Microsoft Team Foundation Server (TFS) and version control. Experience implementing information security standards and software development best practices. Strong analytical, application design, documentation, and communication skills. Preferred Skills: Hands-on experience with MongoDB and GitHub. Previous government or public-sector project experience. Experience supporting financial, payment processing, or enterprise applications. Key Responsibilities: Design, develop, test, and maintain database-driven applications. Develop and optimize PL/SQL stored procedures, functions, and packages. Support application enhancements and mission-critical production systems. Collaborate with application developers and business stakeholders. Maintain technical documentation, data integrity, security, and application quality. 📩 Interested candidates can share their updated resumes at pgautam@ccsglobaltech.com #Hiring #Oracle #PLSQL #SQLDeveloper #OracleDeveloper #DatabaseDeveloper #SQLServer #MongoDB #RemoteJobs #ITJobs #USJobs #CCSGlobalTech",
+    "activity_urn": "urn:li:activity:7531484560748953600",
+    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7531484560748953600/",
+    "emails": [
+      "pgautam@ccsglobaltech.com"
+    ],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:45",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 35,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
+      "matched_evidence": [
+        "database",
+        "design",
+        "sql",
+        "hiring",
+        "developer",
         "analyst",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 35
+  },
+  {
+    "author": "Shanthi CH •",
+    "profile_url": "https://www.linkedin.com/in/shanthi-ch-6a94a3219/",
+    "group_name": "",
+    "date": "3w •",
+    "content": "URGENT HIRING – Sr. Database Developer (PostgreSQL) Location: Remote – USA Experience: 10- 12 years Visa: Visa Independents (Preferred) Employment: Must work on our W2 Required Skills: Strong hands-on experience in PostgreSQL, SQL & PL/pgSQL. Expertise in Database Architecture, Design & Data Modeling. Strong experience with ETL/ELT & Data Migration. Hands-on experience in Source-to-Target Mapping, Data Transformation & Data Validation. Expertise in SQL Query Optimization, Indexing, Partitioning & Performance Tuning. Experience with Logical & Physical Data Modeling. Knowledge of Database Security, Backup/Recovery & High Availability. Experience with Cloud Database Platforms, APIs, Git & CI/CD. Exposure to Generative AI, GitHub Copilot & Spec-Driven Development (SDD). Healthcare domain experience with PHI/PII and Data Governance is preferred. Key Responsibilities: Lead database design and development for enterprise applications. Handle legacy database modernization and PostgreSQL migration. Drive data quality, validation, reconciliation, and performance optimization. Collaborate with architecture, development, and data engineering teams. Interested candidates, please share resumes at: santhi.chittala@intellyk.com #Hiring #DatabaseDeveloper #SeniorDatabaseDeveloper #PostgreSQL #PostgresSQL #PLSQL #PLpgSQL #SQLDeveloper #DatabaseArchitecture #DataModeling #DataMigration #ETL #ELT #SQLTuning #QueryOptimization #DataEngineering #CloudDatabase #GenerativeAI #SpecDrivenDevelopment #HealthcareIT #RemoteJobs #USAJobs #USITRecruitment #connections #opentowork",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [
+      "santhi.chittala@intellyk.com"
+    ],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:53",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 35,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
+      "matched_evidence": [
+        "database",
+        "design",
+        "sql",
+        "hiring",
+        "w2",
+        "share resume",
         "USA"
       ],
       "validator_engine": "DETERMINISTIC"

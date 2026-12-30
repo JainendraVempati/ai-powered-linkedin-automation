@@ -101,7 +101,7 @@ def extract_opportunity_contact(
     if kind == "JOB":
         row = conn.execute(
             """SELECT a.activity_id, a.job_id, j.job_title, j.company_name, j.required_skills,
-                      j.location, j.country, j.employment_type, j.work_mode, j.contract_type,
+                      j.related_titles, j.location, j.country, j.employment_type, j.work_mode, j.contract_type,
                       j.experience, j.rate_or_salary, j.job_responsibilities, j.eligibility_requirements,
                       j.summary,
                       r.recruiter_name, r.recruiter_company, r.recruiter_email, r.recruiter_phone,
@@ -144,6 +144,7 @@ def extract_opportunity_contact(
                 "recruiter_email": email,
                 "recruiter_phone": phone,
                 "required_skills": row["required_skills"],
+                "related_titles": row["related_titles"],
                 "location": row["location"],
                 "country": row["country"],
                 "employment_type": row["employment_type"],
@@ -253,6 +254,24 @@ def generate_drafts(
             conn, user_id=user_id, activity_type=kind, activity_id=act_id
         )
         if info["contact_status"] == "MISSING_EMAIL":
+            if kind == "JOB":
+                from modules.database_manager import mark_search_history_post_draft_failed
+
+                mark_search_history_post_draft_failed(
+                    conn,
+                    user_id=user_id,
+                    job_id=info.get("job_id"),
+                    error_message="Missing recruiter email address; draft was not created.",
+                )
+            elif kind == "LEAD":
+                from modules.database_manager import mark_search_history_post_draft_failed
+
+                mark_search_history_post_draft_failed(
+                    conn,
+                    user_id=user_id,
+                    business_lead_id=info.get("business_lead_id"),
+                    error_message="Missing contact email address; draft was not created.",
+                )
             missing_email.append(
                 {
                     "activity_id": act_id,
@@ -354,10 +373,26 @@ def generate_drafts(
                 "UPDATE user_job_activity SET status = 'DRAFTED', updated_at = CURRENT_TIMESTAMP WHERE activity_id = ? AND user_id = ?",
                 (act_id, user_id),
             )
+            from modules.database_manager import mark_search_history_post_drafted
+
+            mark_search_history_post_drafted(
+                conn,
+                user_id=user_id,
+                job_id=info["job_id"],
+                draft_id=draft_id,
+            )
         else:
             conn.execute(
                 "UPDATE user_lead_activity SET status = 'DRAFTED', updated_at = CURRENT_TIMESTAMP WHERE activity_id = ? AND user_id = ?",
                 (act_id, user_id),
+            )
+            from modules.database_manager import mark_search_history_post_drafted
+
+            mark_search_history_post_drafted(
+                conn,
+                user_id=user_id,
+                business_lead_id=info.get("business_lead_id"),
+                draft_id=draft_id,
             )
         draft_row = conn.execute("SELECT * FROM email_drafts WHERE draft_id = ?", (draft_id,)).fetchone()
         created_drafts.append(dict(draft_row))

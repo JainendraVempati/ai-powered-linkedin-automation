@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -31,6 +32,263 @@ def _flag_or_val(val: Any, label: str = "Requires Verification") -> str:
     return s if s else f"[{label}]"
 
 
+_STOPWORDS = {
+    "in", "on", "of", "to", "at", "by", "as", "is", "an", "or", "be", "it", "we", "us",
+    "no", "so", "do", "if", "up", "my", "me", "go", "am",
+    "and", "the", "for", "with", "that", "this", "from", "are", "was", "were",
+    "have", "has", "had", "will", "would", "can", "could", "should", "our", "your",
+    "you", "their", "role", "position", "candidate", "looking", "seeking", "team",
+    "work", "working", "experience", "years", "year", "strong", "skills", "skill",
+    "must", "required", "preferred", "plus", "good", "excellent", "ability", "using",
+    "build", "building", "develop", "developing", "support", "design", "manage",
+    "management", "based", "including", "across", "within", "multiple", "related",
+    "degree", "bachelor", "master", "computer", "science", "engineering", "senior",
+    "junior", "mid", "level", "remote", "hybrid", "onsite", "contract", "c2c", "w2",
+    "hiring", "developer", "engineer", "hands-on", "scalable", "systems", "solutions",
+}
+
+
+def _tokenize_keywords(text: str) -> set[str]:
+    if not text:
+        return set()
+    raw_tokens = re.findall(r"[a-z0-9][a-z0-9+#./-]*", text.lower())
+    tokens: set[str] = set()
+    for tok in raw_tokens:
+        clean = tok.strip(".,;:!?()[]{}\"'")
+        if len(clean) >= 2 and clean not in _STOPWORDS:
+            tokens.add(clean)
+            if "/" in clean:
+                for part in clean.split("/"):
+                    if len(part) >= 2 and part not in _STOPWORDS:
+                        tokens.add(part)
+    return tokens
+
+
+def _skill_appears_in_jd(skill: str, jd_lower: str, jd_tokens: set[str]) -> bool:
+    s = (skill or "").strip().lower()
+    if not s:
+        return False
+    if s in jd_tokens:
+        return True
+    if len(s) <= 2:
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(s)}(?![a-z0-9])", jd_lower))
+    pattern = rf"(?<![a-z0-9]){re.escape(s)}(?![a-z0-9])"
+    return bool(re.search(pattern, jd_lower))
+
+
+def _score_text_against_jd(text: str, jd_tokens: set[str], core_terms: set[str]) -> int:
+    if not text:
+        return 0
+    item_tokens = _tokenize_keywords(text)
+    if not item_tokens:
+        return 0
+    overlap = item_tokens & jd_tokens
+    core_overlap = item_tokens & core_terms
+    return len(overlap) + (2 * len(core_overlap))
+
+
+def _analyze_job_candidate_alignment(
+    *,
+    opportunity_context: dict[str, Any],
+    candidate_json: dict[str, Any],
+    match_result: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Score and filter verified candidate skills, roles, projects, and achievements by JD overlap."""
+    prof = candidate_json.get("professional_profile") or {}
+    match = match_result or {}
+
+    jd_sections = [
+        str(opportunity_context.get("job_title") or ""),
+        str(opportunity_context.get("required_skills") or ""),
+        str(opportunity_context.get("related_titles") or ""),
+        str(opportunity_context.get("job_responsibilities") or ""),
+        str(opportunity_context.get("eligibility_requirements") or ""),
+        str(opportunity_context.get("summary") or ""),
+        str(opportunity_context.get("original_content") or ""),
+    ]
+    jd_combined = "\n".join(part for part in jd_sections if part.strip())
+    jd_lower = jd_combined.lower()
+    jd_tokens = _tokenize_keywords(jd_combined)
+    core_terms = _tokenize_keywords(
+        f"{opportunity_context.get('job_title') or ''} {opportunity_context.get('required_skills') or ''}"
+    )
+
+    matching_skills = [str(s).strip() for s in (match.get("matching_skills") or []) if str(s).strip()]
+    skill_categories = match.get("skill_categories") or match.get("skill_categories_json") or []
+
+    langs_fw_all = [
+        str(s).strip()
+        for s in (prof.get("programming_languages") or []) + (prof.get("frameworks") or [])
+        if str(s).strip()
+    ]
+    cloud_tools_all = [
+        str(s).strip()
+        for s in (prof.get("cloud_platforms") or []) + (prof.get("databases") or []) + (prof.get("tools") or [])
+        if str(s).strip()
+    ]
+    other_skills_all = [str(s).strip() for s in (prof.get("other_skills") or []) if str(s).strip()]
+
+    langs_fw_set = {s.lower() for s in langs_fw_all}
+    cloud_tools_set = {s.lower() for s in cloud_tools_all}
+
+    core_skills: list[str] = []
+    cloud_tools: list[str] = []
+    domain_exp_items: list[str] = []
+
+    def _add_unique(target: list[str], value: str) -> None:
+        val_low = value.lower()
+        if val_low not in {x.lower() for x in target}:
+            target.append(value)
+
+    for cat in skill_categories:
+        if not isinstance(cat, dict):
+            continue
+        cname = str(cat.get("category") or "").strip().lower()
+        cskills = [str(s).strip() for s in (cat.get("skills") or []) if str(s).strip()]
+        if not cskills:
+            continue
+        if "language" in cname or "framework" in cname or "core" in cname:
+            for s in cskills:
+                _add_unique(core_skills, s)
+        elif "cloud" in cname or "database" in cname or "tool" in cname:
+            for s in cskills:
+                _add_unique(cloud_tools, s)
+        else:
+            for s in cskills:
+                _add_unique(domain_exp_items, s)
+
+    for sk in matching_skills:
+        low = sk.lower()
+        if low in langs_fw_set:
+            _add_unique(core_skills, sk)
+        elif low in cloud_tools_set:
+            _add_unique(cloud_tools, sk)
+        elif low not in {x.lower() for x in core_skills + cloud_tools}:
+            _add_unique(domain_exp_items, sk)
+
+    # Supplement strictly with verified resume skills explicitly mentioned in the JD
+    for sk in langs_fw_all:
+        if _skill_appears_in_jd(sk, jd_lower, jd_tokens):
+            _add_unique(core_skills, sk)
+    for sk in cloud_tools_all:
+        if _skill_appears_in_jd(sk, jd_lower, jd_tokens):
+            _add_unique(cloud_tools, sk)
+    for sk in other_skills_all:
+        if _skill_appears_in_jd(sk, jd_lower, jd_tokens) and sk.lower() not in {
+            x.lower() for x in core_skills + cloud_tools
+        }:
+            _add_unique(domain_exp_items, sk)
+
+    # Fallback ONLY when JD overlap produced zero skills across all buckets (never dump unrelated skills alongside matched ones)
+    if not core_skills and not cloud_tools and not domain_exp_items:
+        core_skills = langs_fw_all[:5]
+        cloud_tools = cloud_tools_all[:5]
+    elif not core_skills and not cloud_tools:
+        # Both primary technical buckets empty; preserve verified core profile lightly
+        core_skills = langs_fw_all[:4]
+
+    matched_terms_for_scoring = core_terms | {s.lower() for s in (core_skills + cloud_tools + domain_exp_items)}
+
+    # Rank and filter employment history highlights strictly by relevance to JD
+    scored_roles: list[tuple[int, str]] = []
+    for emp in candidate_json.get("employment_history") or []:
+        if not isinstance(emp, dict):
+            continue
+        title = str(emp.get("job_title") or emp.get("role") or "").strip()
+        company = str(emp.get("company") or emp.get("employer") or "").strip()
+        duration = str(emp.get("duration") or emp.get("dates") or "").strip()
+        header = " | ".join(p for p in [title, company, duration] if p)
+        resp_items = [str(r).strip() for r in (emp.get("responsibilities") or []) if str(r).strip()]
+        tech_used = [str(t).strip() for t in (emp.get("technologies_used") or []) if str(t).strip()]
+
+        matched_resps: list[tuple[int, str]] = []
+        for r in resp_items:
+            sc = _score_text_against_jd(r, jd_tokens, matched_terms_for_scoring)
+            if sc > 0:
+                matched_resps.append((sc, r))
+        matched_resps.sort(key=lambda x: x[0], reverse=True)
+
+        matched_tech = [t for t in tech_used if _skill_appears_in_jd(t, jd_lower, jd_tokens)]
+        role_score = _score_text_against_jd(
+            f"{title} {' '.join(tech_used)} {' '.join(resp_items)}",
+            jd_tokens,
+            matched_terms_for_scoring,
+        )
+        if role_score <= 0 and not matched_resps and not matched_tech:
+            continue
+
+        parts: list[str] = []
+        if header:
+            parts.append(header)
+        if matched_resps:
+            parts.append(matched_resps[0][1])
+        elif resp_items:
+            parts.append(resp_items[0])
+        if matched_tech:
+            parts.append(f"Relevant Stack: {', '.join(matched_tech[:6])}")
+        line = " — ".join(parts)
+        if line:
+            scored_roles.append((role_score + (2 if matched_resps else 0), line))
+    scored_roles.sort(key=lambda x: x[0], reverse=True)
+
+    # Rank and filter projects strictly by JD relevance
+    scored_projects: list[tuple[int, str]] = []
+    for proj in candidate_json.get("projects") or []:
+        if not isinstance(proj, dict):
+            continue
+        pname = str(proj.get("project_name") or proj.get("name") or "").strip()
+        pdesc = str(proj.get("description") or "").strip()
+        ptech = [str(t).strip() for t in (proj.get("technologies") or []) if str(t).strip()]
+        matched_ptech = [t for t in ptech if _skill_appears_in_jd(t, jd_lower, jd_tokens)]
+        pscore = _score_text_against_jd(
+            f"{pname} {pdesc} {' '.join(ptech)}",
+            jd_tokens,
+            matched_terms_for_scoring,
+        )
+        if pscore <= 0 and not matched_ptech:
+            continue
+        detail = pdesc[:180].rstrip(".") + ("." if pdesc else "")
+        stack_note = f" ({', '.join(matched_ptech[:5])})" if matched_ptech else ""
+        label = f"Project – {pname}{stack_note}" if pname else f"Project{stack_note}"
+        scored_projects.append((pscore, f"{label}: {detail}" if detail else label))
+    scored_projects.sort(key=lambda x: x[0], reverse=True)
+
+    # Rank relevant achievements
+    scored_achievements: list[tuple[int, str]] = []
+    for ach in prof.get("key_achievements") or []:
+        ach_str = str(ach).strip()
+        if not ach_str:
+            continue
+        sc = _score_text_against_jd(ach_str, jd_tokens, matched_terms_for_scoring)
+        if sc > 0:
+            scored_achievements.append((sc, ach_str))
+    scored_achievements.sort(key=lambda x: x[0], reverse=True)
+
+    # Matching certifications / relevant education
+    relevant_certs: list[str] = []
+    for cert in candidate_json.get("certifications") or []:
+        c_str = str(cert).strip()
+        if c_str and _score_text_against_jd(c_str, jd_tokens, matched_terms_for_scoring) > 0:
+            relevant_certs.append(c_str)
+
+    highlights: list[str] = []
+    for _, role_line in scored_roles[:2]:
+        highlights.append(f"Relevant Experience – {role_line}")
+    for _, proj_line in scored_projects[:2]:
+        highlights.append(proj_line)
+    for _, ach_line in scored_achievements[:2]:
+        highlights.append(f"Achievement – {ach_line}")
+    if relevant_certs:
+        highlights.append(f"Relevant Certifications: {', '.join(relevant_certs[:3])}")
+
+    return {
+        "core_skills": core_skills,
+        "cloud_tools": cloud_tools,
+        "domain_exp_items": domain_exp_items,
+        "highlights": highlights,
+    }
+
+
 def _build_candidate_submission_email(
     *,
     tone: str,
@@ -40,7 +298,7 @@ def _build_candidate_submission_email(
     match_result: dict[str, Any] | None = None,
     sender_work_email: str | None = None,
 ) -> dict[str, Any]:
-    """Build a C2C Candidate Submission email following the exact required template."""
+    """Build a personalized, scannable C2C Candidate Submission email from verified resume & JD alignment."""
     cand = candidate_json.get("candidate") or {}
     prof = candidate_json.get("professional_profile") or {}
     exp_a = candidate_json.get("experience_analysis") or {}
@@ -48,6 +306,8 @@ def _build_candidate_submission_email(
 
     job_title = (opportunity_context.get("job_title") or "Open Requirement").strip()
     company_name = (opportunity_context.get("company_name") or "").strip()
+    location_ctx = (opportunity_context.get("location") or "").strip()
+    work_mode = (opportunity_context.get("work_mode") or "").strip()
     raw_recruiter_name = (opportunity_context.get("recruiter_name") or "").strip()
     recruiter_name = raw_recruiter_name if raw_recruiter_name else "Hiring Manager"
     recruiter_email = (opportunity_context.get("recruiter_email") or "").strip()
@@ -74,66 +334,18 @@ def _build_candidate_submission_email(
     raw_yrs = cand.get("total_experience") if cand.get("total_experience") is not None else exp_a.get("total_experience_years")
     cand_exp = f"{raw_yrs} Years" if raw_yrs is not None else "[Total Experience - Requires Verification]"
 
-    # Dynamic matching skills categorized strictly from verified candidate profile + JD overlap
-    matching_skills = [str(s).strip() for s in (match.get("matching_skills") or []) if str(s).strip()]
-    skill_categories = match.get("skill_categories") or match.get("skill_categories_json") or []
+    alignment = _analyze_job_candidate_alignment(
+        opportunity_context=opportunity_context,
+        candidate_json=candidate_json,
+        match_result=match_result,
+    )
+    core_skills = alignment["core_skills"]
+    cloud_tools = alignment["cloud_tools"]
+    domain_exp_items = alignment["domain_exp_items"]
+    highlights = alignment["highlights"]
 
-    langs_fw_set = {
-        str(s).strip().lower()
-        for s in (prof.get("programming_languages") or []) + (prof.get("frameworks") or [])
-        if str(s).strip()
-    }
-    cloud_tools_set = {
-        str(s).strip().lower()
-        for s in (prof.get("cloud_platforms") or []) + (prof.get("databases") or []) + (prof.get("tools") or [])
-        if str(s).strip()
-    }
-
-    core_skills: list[str] = []
-    cloud_tools: list[str] = []
-    domain_exp_items: list[str] = []
-
-    for cat in skill_categories:
-        if not isinstance(cat, dict):
-            continue
-        cname = str(cat.get("category") or "").strip().lower()
-        cskills = [str(s).strip() for s in (cat.get("skills") or []) if str(s).strip()]
-        if not cskills:
-            continue
-        if "language" in cname or "framework" in cname or "core" in cname:
-            core_skills.extend(s for s in cskills if s not in core_skills)
-        elif "cloud" in cname or "database" in cname or "tool" in cname:
-            cloud_tools.extend(s for s in cskills if s not in cloud_tools)
-        else:
-            domain_exp_items.extend(s for s in cskills if s not in domain_exp_items)
-
-    for sk in matching_skills:
-        low = sk.lower()
-        if low in langs_fw_set and sk not in core_skills:
-            core_skills.append(sk)
-        elif low in cloud_tools_set and sk not in cloud_tools:
-            cloud_tools.append(sk)
-        elif sk not in core_skills and sk not in cloud_tools and sk not in domain_exp_items:
-            domain_exp_items.append(sk)
-
-    # Fallback to verified resume buckets if JD had sparse explicit overlap (never invent skills)
-    if not core_skills:
-        verified_core = [
-            str(s).strip()
-            for s in (prof.get("programming_languages") or []) + (prof.get("frameworks") or [])
-            if str(s).strip()
-        ]
-        core_skills = verified_core[:6]
-    if not cloud_tools:
-        verified_tools = [
-            str(s).strip()
-            for s in (prof.get("cloud_platforms") or []) + (prof.get("databases") or []) + (prof.get("tools") or [])
-            if str(s).strip()
-        ]
-        cloud_tools = verified_tools[:6]
-
-    core_skills_text = ", ".join(core_skills) if core_skills else "Verified in attached resume"
-    cloud_tools_text = ", ".join(cloud_tools) if cloud_tools else "Verified in attached resume"
+    core_skills_text = ", ".join(core_skills) if core_skills else "Aligned with role requirements (see attached resume)"
+    cloud_tools_text = ", ".join(cloud_tools) if cloud_tools else "Aligned with role tooling requirements (see attached resume)"
 
     relevant_exp_summary = (match.get("relevant_experience") or "").strip()
     if not relevant_exp_summary:
@@ -147,7 +359,7 @@ def _build_candidate_submission_email(
         elif domain_parts:
             relevant_exp_summary = ", ".join(domain_parts)
         else:
-            relevant_exp_summary = f"{cand_exp} of hands-on experience"
+            relevant_exp_summary = f"{cand_exp} of verified hands-on experience"
     elif domain_exp_items:
         relevant_exp_summary = f"{', '.join(domain_exp_items)} ({relevant_exp_summary})"
 
@@ -170,47 +382,73 @@ def _build_candidate_submission_email(
 
     subject = f"Candidate Submission – {job_title} – {cand_name}"
 
+    role_context_bits = [job_title]
+    if company_name:
+        role_context_bits.append(f"at {company_name}")
+    loc_bits = [x for x in [work_mode, location_ctx] if x and x.lower() not in {"not specified", "n/a"}]
+    role_phrase = " ".join(role_context_bits) + (f" ({', '.join(loc_bits)})" if loc_bits else "")
+
+    top_focus = ", ".join((core_skills + cloud_tools)[:4])
+    if top_focus:
+        intro_line = (
+            f"I reviewed your {role_phrase} opening and am pleased to present {cand_name} ({cand_exp} experience), "
+            f"whose background in {top_focus} directly aligns with your technical requirements."
+        )
+    else:
+        intro_line = (
+            f"I reviewed your {role_phrase} opening and am pleased to share {cand_name}'s profile "
+            f"({cand_exp} experience) for your consideration."
+        )
+
     recruiter_contact_lines = [
         "Recruiter Contact Information:",
-        f"Recruiter Name: {recruiter_name}",
+        f"• Recruiter Name: {recruiter_name}",
     ]
     if recruiter_email:
-        recruiter_contact_lines.append(f"Recruiter Email: {recruiter_email}")
+        recruiter_contact_lines.append(f"• Recruiter Email: {recruiter_email}")
     if recruiter_phone:
-        recruiter_contact_lines.append(f"Recruiter Phone: {recruiter_phone}")
+        recruiter_contact_lines.append(f"• Recruiter Phone: {recruiter_phone}")
     if company_name:
-        recruiter_contact_lines.append(f"Company: {company_name}")
+        recruiter_contact_lines.append(f"• Company: {company_name}")
 
     body_parts = [
         f"Dear {recruiter_name},",
         "",
-        f"I came across your opening for {job_title} and wanted to share a candidate profile for your consideration.",
+        intro_line,
         "",
-        "My candidate has hands-on experience in the following areas:",
-        f"Core Languages & Frameworks: {core_skills_text}",
-        f"Cloud, Databases & Tools: {cloud_tools_text}",
-        f"Domain & Additional Relevant Experience: {relevant_exp_summary}",
+        "ROLE-ALIGNED TECHNICAL SUMMARY:",
+        f"• Core Languages & Frameworks: {core_skills_text}",
+        f"• Cloud, Databases & Tools: {cloud_tools_text}",
+        f"• Domain & Additional Relevant Experience: {relevant_exp_summary}",
+    ]
+
+    if highlights:
+        body_parts.extend([
+            "",
+            "KEY MATCHING EXPERIENCE & PROJECT HIGHLIGHTS:",
+            *[f"• {h}" for h in highlights],
+        ])
+
+    body_parts.extend([
         "",
-        "These skills and experience align with the requirements of your opening, and I would welcome the opportunity to have this candidate considered for the position.",
-        "",
-        "Please find the submission details below for your review:",
+        "Please find the candidate's verified submission details below for your review:",
         "",
         "CANDIDATE SUBMISSION DETAILS:",
-        f"Full Name: {cand_name}",
-        f"Email Address: {cand_email}",
-        f"Phone: {cand_phone}",
-        f"LinkedIn: {cand_linkedin}",
-        f"Current Location: {cand_location}",
-        f"Open to Relocate: {cand_relocate}",
-        f"Work Authorization: {cand_auth}",
-        f"Availability: {cand_avail}",
-        f"Total Experience: {cand_exp}",
+        f"• Full Name: {cand_name}",
+        f"• Email Address: {cand_email}",
+        f"• Phone: {cand_phone}",
+        f"• LinkedIn: {cand_linkedin}",
+        f"• Current Location: {cand_location}",
+        f"• Open to Relocate: {cand_relocate}",
+        f"• Work Authorization: {cand_auth}",
+        f"• Availability: {cand_avail}",
+        f"• Total Experience: {cand_exp}",
         "",
         "JOB DESCRIPTION:",
         original_jd,
         "",
         *recruiter_contact_lines,
-    ]
+    ])
 
     if post_url:
         body_parts.extend([
@@ -221,11 +459,9 @@ def _build_candidate_submission_email(
 
     body_parts.extend([
         "",
-        "Please find the candidate's resume attached for your review.",
+        "The candidate's updated resume is attached for your immediate review, and they are available for interviews at your earliest convenience.",
         "",
-        "The candidate is available for an interview. Please let me know if you require any additional information.",
-        "",
-        "Thank you for your time and consideration. I look forward to hearing from you.",
+        "Thank you for your time and consideration. Please let me know if you need any additional details or would like to coordinate next steps.",
         "",
         *sig_lines,
     ])
@@ -233,7 +469,7 @@ def _build_candidate_submission_email(
     return {
         "subject": subject,
         "body": "\n".join(body_parts),
-        "personalization_reason": match.get("match_rationale") or "Generated from candidate resume JSON and matched job requirements.",
+        "personalization_reason": match.get("match_rationale") or "Generated from verified candidate resume alignment with the extracted LinkedIn job requirements.",
         "confidence": float(match.get("overall_score", 75.0)) / 100.0 if match.get("overall_score") is not None else 0.8,
     }
 

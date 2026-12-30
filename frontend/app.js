@@ -1234,26 +1234,286 @@ $("#topLogoutBtn")?.addEventListener("click", async () => {
   window.location.replace("/login");
 });
 
+function formatEmailBodyToHtml(body) {
+  const lines = String(body || "").split(/\r?\n/);
+  const parts = [];
+  let bullets = [];
+  const flushBullets = () => {
+    if (!bullets.length) return;
+    parts.push(`<ul style="margin:6px 0 12px 0;padding-left:20px;line-height:1.6;">${bullets.join("")}</ul>`);
+    bullets = [];
+  };
+  const inlineFmt = (txt) => {
+    let safe = esc(txt);
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#1d4ed8;text-decoration:underline;">$1</a>');
+    return safe;
+  };
+  const headingRe = /^[A-Z0-9][A-Z0-9 &/,_-]{2,}:$/;
+  const labelRe = /^([A-Za-z0-9 &/,()._-]{2,48}):\s+(.+)$/;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      flushBullets();
+      continue;
+    }
+    if (line.startsWith("• ") || line.startsWith("- ") || line.startsWith("* ")) {
+      const itemText = line.slice(2).trim();
+      const kv = labelRe.exec(itemText);
+      const rendered = kv ? `<strong>${esc(kv[1])}:</strong> ${inlineFmt(kv[2])}` : inlineFmt(itemText);
+      bullets.push(`<li style="margin:3px 0;">${rendered}</li>`);
+      continue;
+    }
+    flushBullets();
+    if (headingRe.test(line) || line === "Recruiter Contact Information:" || line === "Original LinkedIn Job Post URL:") {
+      parts.push(`<h4 style="margin:14px 0 6px 0;font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:3px;">${esc(line)}</h4>`);
+      continue;
+    }
+    const kv = labelRe.exec(line);
+    if (kv && !line.startsWith("http")) {
+      parts.push(`<p style="margin:3px 0;line-height:1.55;"><strong>${esc(kv[1])}:</strong> ${inlineFmt(kv[2])}</p>`);
+    } else {
+      parts.push(`<p style="margin:6px 0;line-height:1.55;">${inlineFmt(line)}</p>`);
+    }
+  }
+  flushBullets();
+  return parts.join("\n");
+}
+
+function renderHistoryDraftBadge(post) {
+  const ds = String(post.draft_status || "NOT_DRAFTED").toUpperCase();
+  if (ds === "DRAFTED" || post.removed_from_history === 1 || post.active_job_draft_id) {
+    return '<span class="badge" style="background:#dcfce7;color:#166534;">✓ Drafted</span>';
+  }
+  if (ds === "FAILED") {
+    return `<span class="badge" style="background:#fee2e2;color:#991b1b;" title="${esc(post.error_message || "Email drafting failed")}">Draft Failed · Retained</span>`;
+  }
+  return '<span class="badge" style="background:#e0f2fe;color:#075985;">Saved · Not Drafted</span>';
+}
+
+function openHistoryPostModal(post) {
+  $("#modalEyebrow").textContent = "SEARCH HISTORY POST";
+  $("#modalTitle").textContent = post.job_title || post.company_name || "Extracted LinkedIn Post";
+  const urlHtml = post.post_url
+    ? `<a href="${esc(post.post_url)}" target="_blank" rel="noopener">${esc(post.post_url)}</a>`
+    : "—";
+  $("#modalBody").innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      ${renderHistoryDraftBadge(post)}
+      <span class="badge">${esc(post.extraction_status || "SAVED")}</span>
+      ${post.location ? `<span class="badge">${esc(post.location)}</span>` : ""}
+      ${post.date_text ? `<span class="badge">${esc(post.date_text)}</span>` : ""}
+    </div>
+    <div class="detail-grid" style="margin-bottom:12px;">
+      <div><strong>Company:</strong> ${esc(post.company_name || "—")}</div>
+      <div><strong>Author:</strong> ${esc(post.linkedin_author || "—")}</div>
+      <div style="grid-column:1/-1;"><strong>Post URL:</strong> ${urlHtml}</div>
+    </div>
+    ${post.error_message ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:6px;background:#fef2f2;color:#991b1b;font-size:12px;"><strong>Note:</strong> ${esc(post.error_message)}</div>` : ""}
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.55;max-height:380px;overflow:auto;">${esc(post.original_content || "No post content stored.")}</div>
+  `;
+  $("#detailModal").classList.add("show");
+}
+
+$("#showDraftedHistoryToggle")?.addEventListener("change", () => loadSearchHistory());
+
 async function loadSearchHistory() {
-  const body = $("#searchHistoryBody");
-  if (!body) return;
+  const container = $("#searchHistoryContainer");
+  const legacyBody = $("#searchHistoryBody");
+  const includeDrafted = Boolean($("#showDraftedHistoryToggle")?.checked);
+  if (!container && !legacyBody) return;
   try {
-    const data = await api("/api/search-history");
+    const data = await api(`/api/search-history?limit=100&include_drafted=${includeDrafted ? "true" : "false"}`);
     const items = data.items || [];
-    body.innerHTML = items.length
-      ? items
-          .map(
-            (s) => `<tr>
-              <td><b>${esc(s.search_query)}</b></td>
-              <td><span class="badge">${esc(s.search_mode)}</span></td>
-              <td>${esc(s.result_count)}</td>
-              <td>${esc(s.created_at)}</td>
-            </tr>`
-          )
-          .join("")
-      : '<tr><td colspan="4" class="empty">No search history recorded yet.</td></tr>';
+    if (legacyBody) {
+      legacyBody.innerHTML = items.length
+        ? items
+            .map(
+              (s) => `<tr>
+                <td><b>${esc(s.search_query)}</b></td>
+                <td><span class="badge">${esc(s.search_mode)}</span></td>
+                <td>${esc(s.retained_count ?? s.result_count)}</td>
+                <td>${esc(s.created_at)}</td>
+              </tr>`
+            )
+            .join("")
+        : '<tr><td colspan="4" class="empty">No search history recorded yet.</td></tr>';
+    }
+    if (!container) return;
+    if (!items.length) {
+      container.innerHTML = '<div class="panel"><div class="empty" style="padding:24px;">No search history recorded yet.</div></div>';
+      return;
+    }
+    container.innerHTML = items
+      .map((s) => {
+        const posts = s.posts || [];
+        const failedPosts = s.failed_posts || [];
+        const retainedCount = s.retained_count ?? posts.length;
+        const draftedCount = s.drafted_count ?? 0;
+        const failedCount = s.failed_count ?? failedPosts.length;
+        const postsHtml = posts.length
+          ? `<div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead><tr><th>Job Title / Post</th><th>Company</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${posts
+                    .map((p) => {
+                      const canDraft = Boolean(p.job_id) && String(p.draft_status || "").toUpperCase() !== "DRAFTED" && !p.active_job_draft_id;
+                      const encoded = esc(JSON.stringify(p));
+                      return `<tr data-history-post-id="${esc(p.history_post_id)}">
+                        <td>
+                          <b>${esc(p.job_title || p.linkedin_author || "Extracted LinkedIn Post")}</b>
+                          ${p.post_url ? `<div><a href="${esc(p.post_url)}" target="_blank" rel="noopener" style="font-size:11px;">LinkedIn Post ↗</a></div>` : ""}
+                          ${p.error_message && String(p.draft_status || "").toUpperCase() === "FAILED" ? `<div style="font-size:11px;color:#b91c1c;margin-top:2px;">${esc(p.error_message)}</div>` : ""}
+                        </td>
+                        <td>${esc(p.company_name || "—")}</td>
+                        <td>${esc(p.location || "—")}</td>
+                        <td>${renderHistoryDraftBadge(p)}</td>
+                        <td style="white-space:nowrap;">
+                          <button type="button" class="secondary-btn hist-view-btn" data-post="${encoded}" style="padding:4px 8px;font-size:11px;">View</button>
+                          ${p.job_id ? `<button type="button" class="secondary-btn hist-select-btn" data-job-id="${esc(p.job_id)}" data-search-id="${esc(s.search_id)}" style="padding:4px 8px;font-size:11px;">Select</button>` : ""}
+                          ${canDraft ? `<button type="button" class="primary-btn hist-draft-btn" data-job-id="${esc(p.job_id)}" data-search-id="${esc(s.search_id)}" style="padding:4px 8px;font-size:11px;">Draft Email</button>` : ""}
+                        </td>
+                      </tr>`;
+                    })
+                    .join("")}
+                </tbody>
+              </table>
+            </div>`
+          : `<div style="margin-top:8px;font-size:12px;color:var(--muted);">${draftedCount > 0 ? "All extracted posts from this search have drafted emails. Toggle 'Show drafted' to view them." : "No retained job posts saved for this search."}</div>`;
+
+        const failedHtml = failedPosts.length
+          ? `<details style="margin-top:10px;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;background:#fef2f2;">
+              <summary style="cursor:pointer;font-size:12px;font-weight:700;color:#991b1b;">Failed Extractions (${failedPosts.length}) — kept separate from saved posts</summary>
+              <ul style="margin:8px 0 2px 18px;font-size:12px;color:#7f1d1d;">
+                ${failedPosts
+                  .map(
+                    (fp) => `<li style="margin:4px 0;">
+                      <b>${esc(fp.job_title || fp.linkedin_author || fp.source_key)}</b>
+                      ${fp.error_message ? ` — ${esc(fp.error_message)}` : ""}
+                      ${fp.post_url ? ` <a href="${esc(fp.post_url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}
+                    </li>`
+                  )
+                  .join("")}
+              </ul>
+            </details>`
+          : "";
+
+        return `<div class="panel" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <b style="font-size:15px;">${esc(s.search_query)}</b>
+                <span class="badge">${esc(s.search_mode)}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(s.created_at)}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
+              <span class="badge" style="background:#e0f2fe;color:#075985;">Retained: ${esc(retainedCount)}</span>
+              <span class="badge" style="background:#dcfce7;color:#166534;">Drafted: ${esc(draftedCount)}</span>
+              ${failedCount ? `<span class="badge" style="background:#fee2e2;color:#991b1b;">Failed: ${esc(failedCount)}</span>` : ""}
+              <span class="badge">Total Saved: ${esc(s.result_count)}</span>
+            </div>
+          </div>
+          ${postsHtml}
+          ${failedHtml}
+        </div>`;
+      })
+      .join("");
+
+    container.querySelectorAll(".hist-view-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          const post = JSON.parse(btn.dataset.post || "{}");
+          openHistoryPostModal(post);
+          if (post.job_id) {
+            await authFetch(`/api/jobs/${post.job_id}/activity`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: "VIEWED", search_id: post.search_id }),
+            }).catch(() => {});
+          }
+        } catch (err) {
+          toast(err.message || "Could not open post.");
+        }
+      });
+    });
+
+    container.querySelectorAll(".hist-select-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const jobId = Number(btn.dataset.jobId);
+        const searchId = btn.dataset.searchId ? Number(btn.dataset.searchId) : null;
+        try {
+          await authFetch(`/api/jobs/${jobId}/activity`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "SELECTED", search_id: searchId }),
+          });
+          toast("Post marked as Selected (retained in Search History until drafted).");
+          loadMyActivity?.();
+        } catch (err) {
+          toast(err.message || "Could not select post.");
+        }
+      });
+    });
+
+    container.querySelectorAll(".hist-draft-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const jobId = Number(btn.dataset.jobId);
+        const searchId = btn.dataset.searchId ? Number(btn.dataset.searchId) : null;
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Drafting…";
+        try {
+          const actRes = await authFetch(`/api/jobs/${jobId}/activity`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "SELECTED", search_id: searchId }),
+          });
+          const actData = await actRes.json().catch(() => ({}));
+          if (!actRes.ok || !actData?.activity?.activity_id) {
+            throw new Error(actData.detail || "Could not prepare job activity for drafting.");
+          }
+          const genRes = await authFetch("/api/email/drafts/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              activity_type: "JOB",
+              activity_ids: [actData.activity.activity_id],
+            }),
+          });
+          const genData = await genRes.json().catch(() => ({}));
+          if (!genRes.ok) {
+            throw new Error(genData.detail || "Email draft generation failed.");
+          }
+          if ((genData.drafts || []).length > 0) {
+            toast("Email draft created! Post removed from Search History.");
+            await Promise.all([
+              loadSearchHistory(),
+              typeof loadMyActivity === "function" ? loadMyActivity() : Promise.resolve(),
+              typeof loadEmailCenter === "function" ? loadEmailCenter() : Promise.resolve(),
+            ]);
+          } else {
+            const miss = (genData.missing_email || [])[0];
+            toast(
+              miss
+                ? `Draft not created (missing recruiter email for ${miss.name || "this job"}). Post retained in Search History.`
+                : "Draft was not created. Post retained in Search History."
+            );
+            await loadSearchHistory();
+          }
+        } catch (err) {
+          toast(`${err.message || "Draft failed."} Post retained in Search History.`);
+          await loadSearchHistory();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      });
+    });
   } catch (e) {
-    body.innerHTML = `<tr><td colspan="4" class="empty">${esc(e.message)}</td></tr>`;
+    if (legacyBody) legacyBody.innerHTML = `<tr><td colspan="4" class="empty">${esc(e.message)}</td></tr>`;
+    if (container) container.innerHTML = `<div class="panel"><div class="empty" style="padding:24px;">${esc(e.message)}</div></div>`;
   }
 }
 
@@ -1782,7 +2042,17 @@ async function openDraftModal(draftId, accounts) {
       <div class="profile-form-grid">
         <label style="grid-column:1/-1">Recipient Email<input type="email" id="draftRecipient" value="${esc(d.recipient_email || "")}" ${isSent ? "readonly" : "required"}></label>
         <label style="grid-column:1/-1">Subject<input type="text" id="draftSubject" value="${esc(d.subject || "")}" ${isSent ? "readonly" : "required"}></label>
-        <label style="grid-column:1/-1">Body<textarea id="draftBody" rows="8" ${isSent ? "readonly" : ""}>${esc(d.body || "")}</textarea></label>
+        <div style="grid-column:1/-1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;color:var(--ink);">Email Body</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="attach-btn" id="draftViewEditBtn" style="font-weight:700;">Edit Plain Text</button>
+              <button type="button" class="attach-btn" id="draftViewFormattedBtn">Formatted Preview</button>
+            </div>
+          </div>
+          <textarea id="draftBody" rows="10" style="width:100%;" ${isSent ? "readonly" : ""}>${esc(d.body || "")}</textarea>
+          <div id="draftFormattedPreview" hidden style="border:1px solid #cbd5e1;border-radius:8px;padding:16px;background:#ffffff;color:#1e293b;font-size:13px;max-height:360px;overflow:auto;">${formatEmailBodyToHtml(d.body || "")}</div>
+        </div>
       </div>
 
       <div class="draft-attachments-box">
@@ -1834,6 +2104,26 @@ async function openDraftModal(draftId, accounts) {
     </form>
   `;
   $("#detailModal").classList.add("show");
+
+  const viewEditBtn = $("#draftViewEditBtn");
+  const viewFmtBtn = $("#draftViewFormattedBtn");
+  const draftBodyEl = $("#draftBody");
+  const draftFmtEl = $("#draftFormattedPreview");
+  if (viewEditBtn && viewFmtBtn && draftBodyEl && draftFmtEl) {
+    viewEditBtn.addEventListener("click", () => {
+      draftBodyEl.hidden = false;
+      draftFmtEl.hidden = true;
+      viewEditBtn.style.fontWeight = "700";
+      viewFmtBtn.style.fontWeight = "500";
+    });
+    viewFmtBtn.addEventListener("click", () => {
+      draftFmtEl.innerHTML = formatEmailBodyToHtml(draftBodyEl.value || "");
+      draftBodyEl.hidden = true;
+      draftFmtEl.hidden = false;
+      viewFmtBtn.style.fontWeight = "700";
+      viewEditBtn.style.fontWeight = "500";
+    });
+  }
 
   if (isSent) return;
 

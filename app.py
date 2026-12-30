@@ -587,6 +587,7 @@ def jobs(
         candidate_years = res_row["total_experience_years"] if res_row else None
 
         latest_search = None
+        latest_search_job_ids: set[int] = set()
         if current_search_only and not q.strip() and not location.strip():
             row_ls = conn.execute(
                 """SELECT search_id, search_query, search_filters FROM user_searches
@@ -598,6 +599,11 @@ def jobs(
                 filters_obj = safe_json(row_ls["search_filters"]) or {}
                 if not isinstance(filters_obj, dict) or filters_obj.get("run_linkedin", True) is not False:
                     latest_search = row_ls
+                    shp_rows = conn.execute(
+                        "SELECT job_id FROM search_history_posts WHERE search_id = ? AND job_id IS NOT NULL",
+                        (row_ls["search_id"],),
+                    ).fetchall()
+                    latest_search_job_ids = {int(r["job_id"]) for r in shp_rows}
 
     if latest_search is not None:
         latest_sid = latest_search["search_id"]
@@ -605,10 +611,15 @@ def jobs(
         if s_spec or s_all:
             items = [
                 item for item in items
-                if item.get("search_id") == latest_sid or _job_matches_query(item, s_country, s_spec, s_all)
+                if item.get("search_id") == latest_sid
+                or item.get("id") in latest_search_job_ids
+                or _job_matches_query(item, s_country, s_spec, s_all)
             ]
         else:
-            tagged = [item for item in items if item.get("search_id") == latest_sid]
+            tagged = [
+                item for item in items
+                if item.get("search_id") == latest_sid or item.get("id") in latest_search_job_ids
+            ]
             if tagged:
                 items = tagged
 
@@ -986,9 +997,26 @@ def run_pipeline(
         from modules.query_engine import analyze_query
         from modules.linkedin_extractor import extract_posts
         from modules.validation.validation_manager import validate_extracted_posts
-        from modules.ai_manager import analyze_all_posts
+        from modules.ai_manager import analyze_all_posts, FAILED_FILE as AI_FAILED_FILE
         from modules.filtering import run_filtering
-        from modules.database_manager import import_records, DEFAULT_INPUT, DEFAULT_FILTERED, DEFAULT_DB
+        from modules.database_manager import (
+            import_records,
+            make_source_key,
+            record_posts_to_search_history,
+            DEFAULT_INPUT,
+            DEFAULT_FILTERED,
+            DEFAULT_DB,
+        )
+
+        search_user_id: int | None = None
+        if user_search_id is not None:
+            with db_conn() as uconn:
+                urow = uconn.execute(
+                    "SELECT user_id FROM user_searches WHERE search_id = ?",
+                    (user_search_id,),
+                ).fetchone()
+                if urow:
+                    search_user_id = int(urow["user_id"])
 
         analysis = analyze_query(query)
         if not isinstance(analysis, dict):
@@ -1017,9 +1045,22 @@ def run_pipeline(
                 reason = analysis.get("clarification_reason")
                 raise RuntimeError(reason or "No search queries were generated.")
             log("Opening LinkedIn in a visible browser. Complete sign-in manually if prompted.", "LinkedIn collection")
-            extracted = asyncio.run(extract_posts(queries))
-            posts_collected = len(extracted or [])
+            extracted = asyncio.run(extract_posts(queries)) or []
+            posts_collected = len(extracted)
             log(f"LinkedIn extraction finished. Extracted {posts_collected} posts.", "LinkedIn collection")
+
+            if user_search_id is not None and search_user_id is not None and extracted:
+                with db_conn() as hist_conn:
+                    with hist_conn:
+                        persisted_raw = record_posts_to_search_history(
+                            hist_conn,
+                            search_id=user_search_id,
+                            user_id=search_user_id,
+                            posts=extracted,
+                            search_mode=search_mode,
+                            extraction_status="EXTRACTED",
+                        )
+                log(f"Immediately saved {persisted_raw} extracted posts to search history database.", "LinkedIn collection")
 
             log("Running LinkedIn Match Validator against original user query.", "Match validation")
             if user_search_id is not None and analysis.get("candidate_years") is None:
@@ -1037,7 +1078,7 @@ def run_pipeline(
             with db_conn() as val_conn:
                 with val_conn:
                     val_result = validate_extracted_posts(
-                        posts=extracted or [],
+                        posts=extracted,
                         original_query=query,
                         search_mode=search_mode,
                         search_context=analysis,
@@ -1075,26 +1116,79 @@ def run_pipeline(
                         and job_matches_candidate_experience(rev_post, cand_yrs)
                     ):
                         valid_posts.append(rev_post)
+
+            if user_search_id is not None and search_user_id is not None and extracted:
+                selected_keys = {make_source_key(p) for p in valid_posts if isinstance(p, dict)}
+                rejected_posts = [
+                    p for p in extracted
+                    if isinstance(p, dict) and make_source_key(p) not in selected_keys
+                ]
+                if rejected_posts:
+                    with db_conn() as rej_conn:
+                        with rej_conn:
+                            record_posts_to_search_history(
+                                rej_conn,
+                                search_id=user_search_id,
+                                user_id=search_user_id,
+                                posts=rejected_posts,
+                                search_mode=search_mode,
+                                extraction_status="REJECTED",
+                                error_message="Filtered out during match validation.",
+                            )
+
             if valid_posts:
-                log(
-                    f"Gemini is classifying and structuring {len(valid_posts)} validated posts in {search_mode} mode.",
-                    "AI analysis",
-                )
-                analyze_all_posts(
-                    search_mode=search_mode,
-                    search_context=analysis,
-                    posts_override=valid_posts,
-                )
+                try:
+                    log(
+                        f"Gemini is classifying and structuring {len(valid_posts)} validated posts in {search_mode} mode.",
+                        "AI analysis",
+                    )
+                    analyze_all_posts(
+                        search_mode=search_mode,
+                        search_context=analysis,
+                        posts_override=valid_posts,
+                    )
 
-                log(f"Applying shared date filtering and {search_mode} qualification.", "Filtering")
-                filter_summary = run_filtering(search_mode=search_mode, search_context=analysis)
+                    if user_search_id is not None and search_user_id is not None and AI_FAILED_FILE.exists():
+                        try:
+                            ai_failed_data = json.loads(AI_FAILED_FILE.read_text(encoding="utf-8"))
+                            if isinstance(ai_failed_data, list) and ai_failed_data:
+                                with db_conn() as fail_conn:
+                                    with fail_conn:
+                                        record_posts_to_search_history(
+                                            fail_conn,
+                                            search_id=user_search_id,
+                                            user_id=search_user_id,
+                                            posts=ai_failed_data,
+                                            search_mode=search_mode,
+                                            extraction_status="FAILED",
+                                            error_message="AI structured extraction failed.",
+                                        )
+                        except Exception:
+                            pass
 
-                log("Importing filtered intelligence records into SQLite.", "Database import")
-                import_source = DEFAULT_FILTERED if DEFAULT_FILTERED.exists() else DEFAULT_INPUT
-                if user_search_id is not None:
-                    summary = import_records(import_source, DEFAULT_DB, search_mode=search_mode, search_id=user_search_id)
-                else:
-                    summary = import_records(import_source, DEFAULT_DB, search_mode=search_mode)
+                    log(f"Applying shared date filtering and {search_mode} qualification.", "Filtering")
+                    filter_summary = run_filtering(search_mode=search_mode, search_context=analysis)
+
+                    log("Importing filtered intelligence records into SQLite.", "Database import")
+                    import_source = DEFAULT_FILTERED if DEFAULT_FILTERED.exists() else DEFAULT_INPUT
+                    if user_search_id is not None:
+                        summary = import_records(import_source, DEFAULT_DB, search_mode=search_mode, search_id=user_search_id)
+                    else:
+                        summary = import_records(import_source, DEFAULT_DB, search_mode=search_mode)
+                except Exception as stage_err:
+                    if user_search_id is not None and search_user_id is not None:
+                        with db_conn() as err_conn:
+                            with err_conn:
+                                record_posts_to_search_history(
+                                    err_conn,
+                                    search_id=user_search_id,
+                                    user_id=search_user_id,
+                                    posts=valid_posts,
+                                    search_mode=search_mode,
+                                    extraction_status="FAILED",
+                                    error_message=str(stage_err)[:300],
+                                )
+                    raise
             else:
                 log("No posts passed match validation; skipping Gemini analysis to save API calls.", "AI analysis")
                 summary = {"message": "No posts passed match validation.", "jobs_inserted": 0, "business_leads_inserted": 0}
@@ -1102,10 +1196,17 @@ def run_pipeline(
             if user_search_id is not None:
                 imported_total = int(summary.get("jobs_inserted", 0)) + int(summary.get("business_leads_inserted", 0))
                 with db_conn() as upd_conn:
+                    cnt_row = upd_conn.execute(
+                        """SELECT COUNT(*) AS cnt FROM search_history_posts
+                           WHERE search_id = ? AND extraction_status IN ('SAVED', 'EXTRACTED')""",
+                        (user_search_id,),
+                    ).fetchone()
+                    history_saved_count = int(cnt_row["cnt"]) if cnt_row else 0
+                    effective_result_count = max(imported_total, history_saved_count)
                     with upd_conn:
                         upd_conn.execute(
                             "UPDATE user_searches SET result_count = ? WHERE search_id = ?",
-                            (imported_total, user_search_id),
+                            (effective_result_count, user_search_id),
                         )
         else:
             summary = {"message": "Search analysis only; LinkedIn collection was not started."}

@@ -636,12 +636,14 @@ def insert_source(
     job_id: int | None = None,
     business_lead_id: int | None = None,
     search_mode: str | None = None,
+    search_id: int | None = None,
 ) -> bool:
     values = (
         source_key,
         job_id,
         business_lead_id,
         clean_text(search_mode or post.get("search_mode")),
+        search_id,
         clean_text(post.get("post_category")),
         1 if post.get("is_job_requirement") is True else 0 if post.get("is_job_requirement") is False else None,
         clean_text(post.get("linkedin_author")),
@@ -660,15 +662,230 @@ def insert_source(
     )
     cursor = conn.execute(
         """INSERT OR IGNORE INTO post_sources
-        (source_key, job_id, business_lead_id, search_mode, post_category,
+        (source_key, job_id, business_lead_id, search_mode, search_id, post_category,
          is_job_requirement, linkedin_author, linkedin_profile_url,
          linkedin_group_name, source_email_addresses, post_url, activity_urn,
          date_text, date_filter_reason, original_content, search_query,
          source, extracted_at, imported_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         values,
     )
     return cursor.rowcount > 0
+
+
+def _coerce_history_location(val: Any) -> str | None:
+    if val is None:
+        return None
+    if isinstance(val, (list, tuple, set)):
+        parts = [clean_text(x) for x in val]
+        joined = ", ".join(p for p in parts if p)
+        return joined or None
+    return clean_text(val)
+
+
+def upsert_search_history_post(
+    conn: sqlite3.Connection,
+    *,
+    search_id: int,
+    user_id: int,
+    post: dict[str, Any],
+    source_key: str | None = None,
+    search_mode: str | None = None,
+    job_id: int | None = None,
+    business_lead_id: int | None = None,
+    extraction_status: str = "SAVED",
+    error_message: str | None = None,
+) -> int:
+    """Persist an extracted/saved/failed LinkedIn post for a user search without losing draft state."""
+    key = source_key or make_source_key(post)
+    mode_val = clean_text(search_mode or post.get("search_mode")) or "RECRUITMENT"
+    if mode_val == "B2B_LEAD_GENERATION":
+        mode_val = "B2B"
+    status_val = (extraction_status or "SAVED").strip().upper()
+    if status_val not in {"EXTRACTED", "SAVED", "FAILED", "REJECTED"}:
+        status_val = "SAVED"
+
+    job_title = clean_text(post.get("job_title")) or clean_text(post.get("business_name"))
+    company_name = (
+        clean_text(post.get("company_name"))
+        or clean_text(post.get("recruiter_company"))
+        or clean_text(post.get("business_name"))
+    )
+    location = _coerce_history_location(post.get("location"))
+    orig_content = clean_text(post.get("original_content")) or clean_text(post.get("summary"))
+
+    conn.execute(
+        """INSERT INTO search_history_posts (
+               search_id, user_id, source_key, search_mode,
+               job_id, business_lead_id, post_url, activity_urn,
+               linkedin_author, job_title, company_name, location,
+               date_text, original_content, extraction_status, error_message
+           )
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(search_id, source_key) DO UPDATE SET
+               job_id = COALESCE(excluded.job_id, search_history_posts.job_id),
+               business_lead_id = COALESCE(excluded.business_lead_id, search_history_posts.business_lead_id),
+               post_url = COALESCE(excluded.post_url, search_history_posts.post_url),
+               activity_urn = COALESCE(excluded.activity_urn, search_history_posts.activity_urn),
+               linkedin_author = COALESCE(excluded.linkedin_author, search_history_posts.linkedin_author),
+               job_title = COALESCE(excluded.job_title, search_history_posts.job_title),
+               company_name = COALESCE(excluded.company_name, search_history_posts.company_name),
+               location = COALESCE(excluded.location, search_history_posts.location),
+               date_text = COALESCE(excluded.date_text, search_history_posts.date_text),
+               original_content = COALESCE(excluded.original_content, search_history_posts.original_content),
+               extraction_status = CASE
+                   WHEN search_history_posts.extraction_status = 'SAVED' AND excluded.extraction_status = 'EXTRACTED'
+                       THEN 'SAVED'
+                   ELSE excluded.extraction_status
+               END,
+               error_message = COALESCE(excluded.error_message, search_history_posts.error_message),
+               updated_at = CURRENT_TIMESTAMP""",
+        (
+            search_id,
+            user_id,
+            key,
+            mode_val,
+            job_id,
+            business_lead_id,
+            normalize_url(post.get("post_url")),
+            clean_text(post.get("activity_urn")),
+            clean_text(post.get("linkedin_author")) or clean_text(post.get("recruiter_name")),
+            job_title,
+            company_name,
+            location,
+            clean_text(post.get("date_text")),
+            orig_content,
+            status_val,
+            clean_text(error_message),
+        ),
+    )
+    row = conn.execute(
+        "SELECT history_post_id FROM search_history_posts WHERE search_id = ? AND source_key = ?",
+        (search_id, key),
+    ).fetchone()
+    return int(row["history_post_id"]) if row else 0
+
+
+def record_posts_to_search_history(
+    conn: sqlite3.Connection,
+    *,
+    search_id: int,
+    user_id: int,
+    posts: list[dict[str, Any]],
+    search_mode: str = "RECRUITMENT",
+    extraction_status: str = "EXTRACTED",
+    error_message: str | None = None,
+) -> int:
+    """Persist a batch of extracted/failed/rejected LinkedIn posts into search_history_posts."""
+    saved = 0
+    for post in posts or []:
+        if not isinstance(post, dict):
+            continue
+        post_err = clean_text(post.get("error") or post.get("failure_reason") or error_message)
+        upsert_search_history_post(
+            conn,
+            search_id=search_id,
+            user_id=user_id,
+            post=post,
+            search_mode=search_mode,
+            extraction_status=extraction_status,
+            error_message=post_err,
+        )
+        saved += 1
+    return saved
+
+
+def mark_search_history_post_drafted(
+    conn: sqlite3.Connection,
+    *,
+    user_id: int,
+    draft_id: int,
+    job_id: int | None = None,
+    business_lead_id: int | None = None,
+    history_post_id: int | None = None,
+) -> int:
+    """Mark matching search_history_posts as DRAFTED and removed ONLY after draft creation succeeds."""
+    if history_post_id is not None:
+        cur = conn.execute(
+            """UPDATE search_history_posts
+               SET draft_status = 'DRAFTED',
+                   draft_id = ?,
+                   removed_from_history = 1,
+                   drafted_at = CURRENT_TIMESTAMP,
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE history_post_id = ? AND user_id = ?""",
+            (draft_id, history_post_id, user_id),
+        )
+        return cur.rowcount
+    if job_id is not None:
+        cur = conn.execute(
+            """UPDATE search_history_posts
+               SET draft_status = 'DRAFTED',
+                   draft_id = ?,
+                   removed_from_history = 1,
+                   drafted_at = CURRENT_TIMESTAMP,
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE user_id = ? AND job_id = ?""",
+            (draft_id, user_id, job_id),
+        )
+        return cur.rowcount
+    if business_lead_id is not None:
+        cur = conn.execute(
+            """UPDATE search_history_posts
+               SET draft_status = 'DRAFTED',
+                   draft_id = ?,
+                   removed_from_history = 1,
+                   drafted_at = CURRENT_TIMESTAMP,
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE user_id = ? AND business_lead_id = ?""",
+            (draft_id, user_id, business_lead_id),
+        )
+        return cur.rowcount
+    return 0
+
+
+def mark_search_history_post_draft_failed(
+    conn: sqlite3.Connection,
+    *,
+    user_id: int,
+    job_id: int | None = None,
+    business_lead_id: int | None = None,
+    history_post_id: int | None = None,
+    error_message: str | None = None,
+) -> int:
+    """Record a failed draft attempt WITHOUT removing the post from search history."""
+    msg = clean_text(error_message)
+    if history_post_id is not None:
+        cur = conn.execute(
+            """UPDATE search_history_posts
+               SET draft_status = CASE WHEN draft_status = 'DRAFTED' THEN 'DRAFTED' ELSE 'FAILED' END,
+                   error_message = COALESCE(?, error_message),
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE history_post_id = ? AND user_id = ? AND removed_from_history = 0""",
+            (msg, history_post_id, user_id),
+        )
+        return cur.rowcount
+    if job_id is not None:
+        cur = conn.execute(
+            """UPDATE search_history_posts
+               SET draft_status = CASE WHEN draft_status = 'DRAFTED' THEN 'DRAFTED' ELSE 'FAILED' END,
+                   error_message = COALESCE(?, error_message),
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE user_id = ? AND job_id = ? AND removed_from_history = 0""",
+            (msg, user_id, job_id),
+        )
+        return cur.rowcount
+    if business_lead_id is not None:
+        cur = conn.execute(
+            """UPDATE search_history_posts
+               SET draft_status = CASE WHEN draft_status = 'DRAFTED' THEN 'DRAFTED' ELSE 'FAILED' END,
+                   error_message = COALESCE(?, error_message),
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE user_id = ? AND business_lead_id = ? AND removed_from_history = 0""",
+            (msg, user_id, business_lead_id),
+        )
+        return cur.rowcount
+    return 0
 
 
 def insert_candidate_marketing(conn: sqlite3.Connection, post: dict[str, Any], source_key: str) -> bool:
@@ -771,12 +988,22 @@ def import_records(
         "general_posts_inserted": 0,
         "source_posts_inserted": 0,
         "duplicate_source_posts_skipped": 0,
+        "history_posts_saved": 0,
         "irrelevant_posts_logged": 0,
         "unknown_categories": 0,
     }
 
     conn = connect_database(db_path)
     try:
+        search_user_id: int | None = None
+        if search_id is not None:
+            srow = conn.execute(
+                "SELECT user_id FROM user_searches WHERE search_id = ?",
+                (search_id,),
+            ).fetchone()
+            if srow:
+                search_user_id = int(srow["user_id"])
+
         with conn:
             for index, post in enumerate(records, start=1):
                 if not isinstance(post, dict):
@@ -788,14 +1015,30 @@ def import_records(
                 source_key = make_source_key(post)
 
                 exists = conn.execute(
-                    "SELECT id, job_id FROM post_sources WHERE source_key = ?", (source_key,)
+                    "SELECT id, job_id, business_lead_id FROM post_sources WHERE source_key = ?", (source_key,)
                 ).fetchone()
                 if exists:
                     if search_id is not None and exists["job_id"] is not None:
                         conn.execute(
-                            "UPDATE job_requirements SET search_id = ? WHERE id = ?",
+                            "UPDATE job_requirements SET search_id = ? WHERE id = ? AND search_id IS NULL",
                             (search_id, int(exists["job_id"])),
                         )
+                    if search_id is not None and search_user_id is not None:
+                        linked_job_id = exists["job_id"]
+                        linked_lead_id = exists["business_lead_id"]
+                        upsert_search_history_post(
+                            conn,
+                            search_id=search_id,
+                            user_id=search_user_id,
+                            post=post,
+                            source_key=source_key,
+                            search_mode=record_mode,
+                            job_id=linked_job_id,
+                            business_lead_id=linked_lead_id,
+                            extraction_status="SAVED" if (linked_job_id or linked_lead_id) else "REJECTED",
+                        )
+                        if linked_job_id or linked_lead_id:
+                            counts["history_posts_saved"] += 1
                     counts["duplicate_source_posts_skipped"] += 1
                     continue
 
@@ -871,8 +1114,35 @@ def import_records(
                     job_id=job_id,
                     business_lead_id=business_lead_id,
                     search_mode=record_mode,
+                    search_id=search_id,
                 ):
                     counts["source_posts_inserted"] += 1
+
+                if search_id is not None and search_user_id is not None:
+                    if job_id is not None or business_lead_id is not None:
+                        upsert_search_history_post(
+                            conn,
+                            search_id=search_id,
+                            user_id=search_user_id,
+                            post=post,
+                            source_key=source_key,
+                            search_mode=record_mode,
+                            job_id=job_id,
+                            business_lead_id=business_lead_id,
+                            extraction_status="SAVED",
+                        )
+                        counts["history_posts_saved"] += 1
+                    else:
+                        upsert_search_history_post(
+                            conn,
+                            search_id=search_id,
+                            user_id=search_user_id,
+                            post=post,
+                            source_key=source_key,
+                            search_mode=record_mode,
+                            extraction_status="REJECTED",
+                            error_message="Post filtered or classified outside target opportunity criteria.",
+                        )
 
     finally:
         conn.close()

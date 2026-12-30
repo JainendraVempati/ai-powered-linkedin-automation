@@ -753,6 +753,122 @@ def _migration_010_search_scoping_on_jobs(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE post_sources ADD COLUMN search_id INTEGER")
 
 
+def _migration_011_search_history_posts(conn: sqlite3.Connection) -> None:
+    """Persist per-search extracted LinkedIn posts with independent draft status and retention."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS search_history_posts (
+            history_post_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            search_id INTEGER NOT NULL REFERENCES user_searches(search_id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+            source_key TEXT NOT NULL,
+            search_mode TEXT NOT NULL DEFAULT 'RECRUITMENT',
+            job_id INTEGER REFERENCES job_requirements(id) ON DELETE SET NULL,
+            business_lead_id INTEGER REFERENCES business_leads(id) ON DELETE SET NULL,
+            post_url TEXT,
+            activity_urn TEXT,
+            linkedin_author TEXT,
+            job_title TEXT,
+            company_name TEXT,
+            location TEXT,
+            date_text TEXT,
+            original_content TEXT,
+            extraction_status TEXT NOT NULL DEFAULT 'EXTRACTED'
+                CHECK (extraction_status IN ('EXTRACTED', 'SAVED', 'FAILED', 'REJECTED')),
+            error_message TEXT,
+            draft_status TEXT NOT NULL DEFAULT 'NOT_DRAFTED'
+                CHECK (draft_status IN ('NOT_DRAFTED', 'DRAFTED', 'FAILED')),
+            draft_id INTEGER REFERENCES email_drafts(draft_id) ON DELETE SET NULL,
+            removed_from_history INTEGER NOT NULL DEFAULT 0 CHECK (removed_from_history IN (0, 1)),
+            drafted_at TIMESTAMP,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (search_id, source_key)
+        );
+        CREATE INDEX IF NOT EXISTS idx_shp_user_removed
+            ON search_history_posts(user_id, removed_from_history, search_id DESC);
+        CREATE INDEX IF NOT EXISTS idx_shp_user_job
+            ON search_history_posts(user_id, job_id);
+        CREATE INDEX IF NOT EXISTS idx_shp_search
+            ON search_history_posts(search_id, extraction_status);
+        CREATE INDEX IF NOT EXISTS idx_post_sources_search_id
+            ON post_sources(search_id);
+        """
+    )
+
+    # Non-destructive backfill of post_sources.search_id where job_requirements already has search_id
+    conn.execute(
+        """UPDATE post_sources
+           SET search_id = (
+               SELECT j.search_id FROM job_requirements j WHERE j.id = post_sources.job_id
+           )
+           WHERE search_id IS NULL
+             AND job_id IS NOT NULL
+             AND EXISTS (
+                 SELECT 1 FROM job_requirements j
+                 WHERE j.id = post_sources.job_id AND j.search_id IS NOT NULL
+             )"""
+    )
+
+    # Non-destructive backfill of search_history_posts from existing saved job_requirements linked to user_searches
+    conn.execute(
+        """INSERT OR IGNORE INTO search_history_posts (
+               search_id, user_id, source_key, search_mode, job_id,
+               post_url, activity_urn, linkedin_author,
+               job_title, company_name, location, date_text, original_content,
+               extraction_status, draft_status, draft_id, removed_from_history,
+               drafted_at, created_at, updated_at
+           )
+           SELECT
+               j.search_id,
+               us.user_id,
+               COALESCE(
+                   (SELECT ps.source_key FROM post_sources ps WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1),
+                   'job:' || j.id
+               ) AS source_key,
+               COALESCE(us.search_mode, 'RECRUITMENT'),
+               j.id,
+               (SELECT ps.post_url FROM post_sources ps WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1),
+               (SELECT ps.activity_urn FROM post_sources ps WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1),
+               (SELECT ps.linkedin_author FROM post_sources ps WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1),
+               j.job_title,
+               j.company_name,
+               j.location,
+               (SELECT ps.date_text FROM post_sources ps WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1),
+               (SELECT ps.original_content FROM post_sources ps WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1),
+               'SAVED',
+               CASE
+                   WHEN EXISTS (
+                       SELECT 1 FROM email_drafts ed
+                       JOIN user_job_activity uja ON uja.activity_id = ed.job_activity_id
+                       WHERE ed.user_id = us.user_id AND uja.job_id = j.id
+                   ) THEN 'DRAFTED'
+                   ELSE 'NOT_DRAFTED'
+               END,
+               (SELECT ed.draft_id FROM email_drafts ed
+                JOIN user_job_activity uja ON uja.activity_id = ed.job_activity_id
+                WHERE ed.user_id = us.user_id AND uja.job_id = j.id
+                ORDER BY ed.draft_id DESC LIMIT 1),
+               CASE
+                   WHEN EXISTS (
+                       SELECT 1 FROM email_drafts ed
+                       JOIN user_job_activity uja ON uja.activity_id = ed.job_activity_id
+                       WHERE ed.user_id = us.user_id AND uja.job_id = j.id
+                   ) THEN 1
+                   ELSE 0
+               END,
+               (SELECT ed.created_at FROM email_drafts ed
+                JOIN user_job_activity uja ON uja.activity_id = ed.job_activity_id
+                WHERE ed.user_id = us.user_id AND uja.job_id = j.id
+                ORDER BY ed.draft_id DESC LIMIT 1),
+               COALESCE(j.created_at, CURRENT_TIMESTAMP),
+               CURRENT_TIMESTAMP
+           FROM job_requirements j
+           JOIN user_searches us ON us.search_id = j.search_id
+           WHERE j.search_id IS NOT NULL"""
+    )
+
+
 MIGRATIONS: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "shared_core_schema", _migration_001_shared_core_schema),
     (2, "multi_user_preparation", _migration_002_multi_user_tables),
@@ -764,6 +880,7 @@ MIGRATIONS: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = 
     (8, "customized_resume_drafts", _migration_008_customized_resume_drafts),
     (9, "candidate_matching_and_bcc", _migration_009_candidate_matching_and_bcc),
     (10, "search_scoping_on_jobs", _migration_010_search_scoping_on_jobs),
+    (11, "search_history_posts", _migration_011_search_history_posts),
 )
 
 

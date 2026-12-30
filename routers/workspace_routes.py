@@ -26,11 +26,17 @@ class ActivityUpdateRequest(BaseModel):
 
 @router.get("/search-history")
 def api_search_history(
-    limit: int = 50,
+    limit: int = 100,
+    include_drafted: bool = False,
     current_user: dict[str, Any] = Depends(get_current_user),
     conn: sqlite3.Connection = Depends(get_auth_db),
 ):
-    items = get_user_search_history(conn, current_user["user_id"], limit=limit)
+    items = get_user_search_history(
+        conn,
+        current_user["user_id"],
+        limit=limit,
+        include_drafted=include_drafted,
+    )
     return {"items": items}
 
 

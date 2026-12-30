@@ -1,45 +1,508 @@
 [
   {
-    "author": "Shruti Todkar •",
-    "profile_url": "https://www.linkedin.com/in/shruti-todkar-62967a370/",
-    "group_name": "",
-    "date": "22h •",
-    "content": "One Excel dataset. 4 years of sales. Clear business answers. ☕ I just built an interactive Coffee Sales Analysis Dashboard in Microsoft Excel to turn raw 2019–2022 transaction data into actionable insights. 📊 Here is what the data revealed: → United States dominates total revenue ($35,000+), far ahead of Ireland and the UK. → Arabica and Liberica drove the highest monthly peaks ($800+ in single-category sales). → Loyal repeat buyers like Allis Wilmore and Brenn Dundredge lead the top 5 customer segment. To make exploration effortless, I added interactive Slicers (Roast Type, Pack Size, Loyalty Card) and a dynamic Order Date Timeline powered by Pivot Tables & Pivot Charts. Check out the dashboard, screenshots, and Excel file on GitHub: https://lnkd.in/dsNa9tZh #DataAnalytics #MicrosoftExcel #DataVisualization #ExcelDashboard #DataAnalyst #PortfolioProject #BusinessIntelligence",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [],
-    "search_query": "Top Data Analysts USA",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:05:40",
-    "match_validation": {
-      "match_status": "NEEDS_REVIEW",
-      "match_score": 55,
-      "industry_match": true,
-      "location_match": true,
-      "intent_match": false,
-      "role_match": false,
-      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
-      "matched_evidence": [
-        "data",
-        "USA"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "NEEDS_REVIEW",
-    "match_score": 55
-  },
-  {
-    "author": "Rutva Bhatt •",
-    "profile_url": "https://www.linkedin.com/in/rutvabhatt/",
+    "author": "Anurag Kaushik •",
+    "profile_url": "https://www.linkedin.com/in/anurag-kaushik-199b88118/",
     "group_name": "",
     "date": "1w •",
-    "content": "🚀 My first end-to-end data project: US credit card complaints. I analysed 98,664 complaints from the CFPB public database (Dec 2025 to Dec 2026). What I did: 1️⃣ Checked the data quality (blank IDs, duplicates, dates) 2️⃣ Analysed it in SQL Server with CTEs, window functions and HAVING 3️⃣ Built a Power BI dashboard with KPI cards, a monthly trend, top-10 charts and slicers What I found: • Capital One had the most complaints: 14.9% of the total • 98.7% of complaints got a timely response • About 24.8% ended with relief for the customer One caution: the last months look low because complaints are reported with a delay, so I did not treat them as a real drop. I will share the full project on GitHub soon. What would you add to a complaint dashboard? #DataAnalytics #PowerBI #SQL #FinTech #Portfolio",
+    "content": "Targeting Data Engineer or Data Analyst roles at Amazon, Google, Microsoft, Uber or other product-based companies? Master these SQL questions. SQL interviews at product companies often test your ability to solve business problems using data, not just write basic queries. Here are 15 important questions to practice: SQL Fundamentals 1. Find the second-highest salary from an employee table. 2. Find duplicate records based on selected columns. 3. Find employees earning more than their department average. 4. Retrieve the top 3 highest-paid employees in each department. 5. Find customers who have never placed an order. Joins & Window Functions 6. Find the first and last transaction for every customer. 7. Calculate a running total of sales. 8. Find the difference between consecutive monthly sales. 9. Identify customers who made purchases on 3 consecutive days. 10. Find the percentage contribution of each product to total revenue. Advanced SQL & Business Scenarios 11. Calculate the 7-day moving average of daily revenue. 12. Find the retention rate of users month over month. 13. Identify users who purchased in one month but not the next. 14. Find the median salary using SQL. 15. Detect gaps in sequential transaction IDs. Important SQL concepts to master: - ROW_NUMBER(), RANK(), DENSE_RANK() - LAG() and LEAD() - SUM() OVER() and AVG() OVER() - CTEs and recursive CTEs - CASE WHEN - Self joins - Date and time functions - Query execution plans and optimization My recommendation: Don't just solve these questions once. For every problem: 1. Understand the business requirement. 2. Identify the correct grouping and filtering logic. 3. Write the query. 4. Test edge cases such as NULLs and duplicate records. 5. Think about performance on millions of rows. SQL is not about remembering 100 different queries. It's about developing the ability to break down an unfamiliar problem and solve it logically. How many of these 15 questions can you solve without looking up the answer? #SQL #SQLInterview #DataEngineering #ProductBasedCompanies #Amazon #Google #Microsoft #InterviewPreparation",
     "activity_urn": null,
     "post_url": null,
     "emails": [],
-    "search_query": "Top Data Analysts USA",
+    "search_query": "Junior Database Developer SQL USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:05:44",
+    "extracted_at": "2026-12-30T23:20:51",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "engineer",
+        "analyst"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Alina Ansari •",
+    "profile_url": "https://www.linkedin.com/in/alina-ansari654/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "🚀 SQL Interview Challenge – Day 28 📌 Today's Topic: SQL Date Functions – Extract Year, Month and Day 💡 Interview Question: How do you extract the year, month, and day from an employee's joining date using SQL? 💻 MySQL Solution: SELECT Employee_Name, Joining_Date, YEAR(Joining_Date) AS Joining_Year, MONTH(Joining_Date) AS Joining_Month, DAY(Joining_Date) AS Joining_Day FROM Employees; 📚 Concepts Covered: - YEAR() - MONTH() - DAY() - CURDATE() - NOW() - DATEDIFF() - DATE_FORMAT() ⭐ Interview Tip: SQL date functions help analyze employee joining dates, sales trends, monthly reports, and business performance. 🧠 Practice Challenge: Find all employees who joined in 2024 using a date range. 💬 Can you write the SQL query? Share your answer in the comments! #SQL #SQLInterview #MySQL #DateFunctions #DataAnalytics #DataScience #SQLPractice #30DaysOfSQL #LearningSQL #InterviewPreparation",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:20:53",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 80,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 80
+  },
+  {
+    "author": "Aishwarya Pani •",
+    "profile_url": "https://www.linkedin.com/in/aishwarya-pani-63a476167/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "🔥 𝗦𝗤𝗟 𝗶𝘀𝗻’𝘁 𝗵𝗮𝗿𝗱. 𝗥𝗲𝗮𝗹-𝘄𝗼𝗿𝗹𝗱 𝗦𝗤𝗟 𝗶𝘀. Everyone can write a `SELECT * FROM table`, until an interview asks: • Find duplicates using 𝗥𝗢𝗪_𝗡𝗨𝗠𝗕𝗘𝗥() • Delete records using a 𝗖𝗧𝗘 • Join employees with managers using 𝗦𝗘𝗟𝗙 𝗝𝗢𝗜𝗡 • Do incremental upserts using 𝗠𝗘𝗥𝗚𝗘 Suddenly, things get real. 𝗪𝗵𝘆 𝗺𝗼𝘀𝘁 𝗰𝗮𝗻𝗱𝗶𝗱𝗮𝘁𝗲𝘀 𝗳𝗮𝗶𝗹 𝗦𝗤𝗟 𝗶𝗻𝘁𝗲𝗿𝘃𝗶𝗲𝘄𝘀 They know the syntax… But not the 𝘀𝗰𝗲𝗻𝗮𝗿𝗶𝗼𝘀. Real SQL interviews test: • Business logic • Data quality handling • Analytical thinking • Optimization mindset That’s where real-world SQL separates top candidates from the rest. 𝗪𝗵𝗮𝘁 𝘁𝗵𝗶𝘀 𝗦𝗤𝗟 𝗴𝘂𝗶𝗱𝗲 𝗵𝗲𝗹𝗽𝘀 𝘆𝗼𝘂 𝗺𝗮𝘀𝘁𝗲𝗿 The most practical skills you’ll actually use: • Window functions (ROW_NUMBER, RANK, SUM OVER) • All types of JOINs (including SELF JOIN) • Subqueries & correlated subqueries • MERGE for CDC & upserts • Indexes, constraints & triggers • Partitioning, CTEs, Views, JSON handling • Soft deletes in production systems Every concept shown with sample tables + expected output. No fluff. Just job-ready SQL. 𝗛𝗼𝘄 𝘁𝗼 𝗽𝗿𝗮𝗰𝘁𝗶𝗰𝗲 Pick one scenario → Recreate it → Run it → Break it → Fix it Hands-on learning always beats memorizing syntax. 📌 Save this post — you’ll need it before your next interview. 🔁 Repost to help others struggling with SQL interview questions. ➕ Follow Aishwarya Pani for more real-world Data Engineering & SQL content that actually makes you better.",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:20:54",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "SURYAPRAKASH BANDOJU •",
+    "profile_url": "https://www.linkedin.com/in/suryaprakashbandoju/",
+    "group_name": "",
+    "date": "3d •",
+    "content": "Most SQL interviews start with the exact same basics, yet people still freeze when asked to explain them simply. I put together Part 1 of my SQL Interview Series to make revising those fundamentals quick and easy. It covers the 10 most asked beginner questions with straightforward answers and real examples. Here is what is inside the PDF: • SQL & Databases: What they actually do and the CRUD shortcut • Tables, Rows & Columns: Visual breakdown using a simple Employee table • 5 Types of SQL Commands: DDL, DML, DQL, DCL, and TCL with one example each • Keys & Deleting Data: Primary Key vs Foreign Key, and DELETE vs TRUNCATE vs DROP • SELECT & WHERE: Fetching specific columns and filtering records properly Save this PDF below so you can revise it in a few minutes before your next interview. 📌 Which basic SQL concept tripped you up the most when you first started learning? #SQL #SQLInterview #DBMS #TechCareers",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:20:55",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "MOHAMED ABDERRAHMANE ALLOUCHE •",
+    "profile_url": "https://www.linkedin.com/in/abdrrahmaneeee/",
+    "group_name": "",
+    "date": "4d •",
+    "content": "🚀 110 SQL Interview Questions & Answers — Your SQL Revision Guide! Preparing for a Software Engineering, Backend Development, or Data Engineering interview? I've put together 110 essential SQL and database interview questions with simple, easy-to-remember answers across 29 slides. 📚 What's covered? 🔹 SQL fundamentals and database concepts 🔹 JOINs, subqueries and CTEs 🔹 Aggregations and window functions 🔹 Normalization and database design 🔹 Indexing and query optimization 🔹 ACID, transactions and isolation levels 🔹 Locks, deadlocks and concurrency 🔹 Advanced SQL and database performance Whether you're a junior developer or an experienced engineer refreshing your knowledge, this guide is designed to make SQL interview preparation easier. 📌 Save this post for your next technical interview. ♻️ Share it with someone preparing for an interview. #SQL #Database #InterviewPreparation #SoftwareEngineering #BackendDevelopment #PostgreSQL #MySQL #Programming #TechCareers #LearningInPublic",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:20:57",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "design",
+        "sql",
+        "interview",
+        "developer",
+        "engineer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Rahul Kumar •",
+    "profile_url": "https://www.linkedin.com/in/rahul-kumar-249b88216/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "I used to write SQL queries that worked — but I didn't really understand why they worked. That changed when I slowed down and properly practised JOINs. The simple way I remember it now: INNER JOIN = only the matching rows from both tables. LEFT JOIN = all rows from the left table, plus matches from the right (NULL where there's no match). One small example made it click for me: if I want every student, even those who haven't enrolled in any course yet, INNER JOIN would silently drop them. LEFT JOIN keeps them visible. I'm an MCA student at Chandigarh University, targeting SDE roles first, and also keeping data analyst / MIS roles open — so SQL is a skill I want to be genuinely good at, not just interview-ready. Still learning, still practising. One concept at a time. Which SQL concept confused you the most when you were learning — JOINs, GROUP BY, or subqueries? #SQL #DataAnalytics #MCA #PlacementPrep #LearningInPublic",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:20:58",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview",
+        "analyst"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Jack Tait •",
+    "profile_url": "https://www.linkedin.com/in/jack-tait-4239623b3/",
+    "group_name": "",
+    "date": "1d •",
+    "content": "Everyone told me to learn Python first. Learning SQL first is what actually made me useful on day one as a junior developer. Here's why I'd do it in that order again: 1. Almost every data job asks for it 2. You see results in minutes, which keeps you going 3. A lot of real data work is finding, filtering and joining, and that's what SQL is for Python courses teach you to write programs. SQL teaches you to answer questions with data. That's what a business pays for. I'm still learning both. But if a beginner asked me today, I'd say SQL first and Python second. If you work with data, tell me why I'm wrong.",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:00",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "developer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "OneUmmah Data skills •",
+    "profile_url": "https://www.linkedin.com/in/oneummah-data-skills-a9b203277/",
+    "group_name": "",
+    "date": "6d •",
+    "content": "Preparing for SQL Developer or Data Engineer interviews? This practical guide covers real-world SQL interview scenarios to help you improve your problem-solving skills. 🚀 📌 Topics Covered: Finding Duplicate Records Using ROW_NUMBER() to identify duplicates Finding Customers with No Orders NOT EXISTS vs LEFT JOIN Counting Duplicate Values Identifying Customers with No Recent Orders Handling NULL Values SQL Joins and Window Functions Query Optimization and Indexing Practical SQL Interview Exercises 💡 Key Takeaway: Don't just memorize SQL queries. Understand the logic, performance, and edge cases behind every solution. 💬 Interview Challenge: How would you find customers who haven't placed any orders in the last 30 days? Share your query in the comments! Follow OneUmmah Data Skills for more practical SQL, Python, PySpark, and Data Engineering content. #SQL #SQLInterview #DataEngineering #SQLQueries #DatabaseDevelopment #SQLServer #InterviewPreparation #OneUmmahDataSkills",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:01",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview",
+        "developer",
+        "engineer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Ale Schmeil •",
+    "profile_url": "https://www.linkedin.com/in/alejandro-schmeil/",
+    "group_name": "",
+    "date": "48m •",
+    "content": "🔥 Most people fail Senior SQL interviews on edge cases, not syntax. Anyone can write a JOIN or a GROUP BY. What actually breaks candidates in live technical rounds is handling: ⚠️ Silent duplicates in window functions 🕳️ NULL traps inside NOT IN and aggregations 🧩 Gaps-and-islands problems without ugly workarounds 📅 Date arithmetic and rolling periods that break on month boundaries 📈 Query logic that looks right on 10 rows and falls apart on 10 million I put together 40 Senior SQL Problems 📄—the exact type of practical data tasks that show up in real technical interviews. Inside the PDF: ✅ 40 real-world SQL challenges organized by pattern 🎯 Expected outputs so you can verify your logic 🚨 Edge-case warnings (\"Watch out\") for every query 🧭 A quick-reference cheat sheet (which tool for which job) 📊 A scorecard to test yourself honestly 🎯 The bar: Solve 32 out of 40 without looking. 🔁 If you score below that, redo the misses tomorrow before sending another application. 💬 Comment below—and add the hardest pattern you've faced in an interview—if you want me to share a follow-up breakdown. 🔁 Repost this to your feed or send it directly to a teammate or friend prepping for a data/backend role this week. 🔖 Save the PDF so you have it open before your next technical round. #SQL #DataEngineering #DataAnalytics #TechInterviews #SoftwareEngineering",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:02",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 80,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 80
+  },
+  {
+    "author": "Tanmaya Kumar Yadav •",
+    "profile_url": "https://www.linkedin.com/in/tanmaya-kumar-yadav-4162bb354/",
+    "group_name": "",
+    "date": "6d •",
+    "content": "📚 DBMS INTERVIEW QUESTION BANK – 235 QUESTIONS | BEGINNER TO ADVANCED Preparing for technical interviews? Strong DBMS fundamentals are essential for every aspiring Software Engineer and Backend Developer. I've put together a comprehensive DBMS Interview Question Bank PDF covering 235 important questions to help students and freshers prepare for technical interviews. 📌 What's inside? 🔹 DBMS Fundamentals 🔹 Primary, Foreign, Candidate & Composite Keys 🔹 Normalization (1NF, 2NF, 3NF, BCNF) 🔹 Functional Dependencies 🔹 SQL Commands & Constraints 🔹 SQL Joins & Subqueries 🔹 Transactions & ACID Properties 🔹 Concurrency Control & Deadlocks 🔹 Indexing & Query Optimization 🔹 Views, Stored Procedures & Triggers 🔹 ER Models & Database Architecture 🔹 Advanced DBMS Concepts 🔹 Practical SQL Coding Questions 🔹 Real-World Scenario-Based Questions 🎯 Who is this for? B.Tech / MCA / BCA students Freshers preparing for placements Aspiring Backend Developers Software Engineer candidates 💡 Preparation tip: Don't just memorize answers. Understand the concepts, write SQL queries, and practice explaining your approach. 📥 Save this resource for your next technical interview! 💬 Which DBMS topic do you find most challenging? #DBMS #SQL #InterviewPreparation #Freshers #MCA #BTech #BackendDevelopment #SoftwareEngineering #PlacementPreparation #DatabaseManagement",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:24",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "sql",
+        "interview",
+        "developer",
+        "engineer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Abhinendra Patel •",
+    "profile_url": "https://www.linkedin.com/in/abhinendra-patel-2461462a4/",
+    "group_name": "",
+    "date": "1d • Edited •",
+    "content": "Preparing SQL Interviews for Data Analyst or Developer? Don't just memorize queries — understand how databases actually work! From fundamentals to advanced concepts, these SQL Interview Questions & Answers will help you prepare for technical interviews and strengthen your database knowledge. 📚 Covering key topics like: → SQL Fundamentals & Database Concepts → DDL, DML, DQL & TCL Commands → WHERE, GROUP BY & HAVING → SQL Joins & Subqueries → Aggregate & String Functions → Primary Key & Foreign Key → CTEs & Window Functions → RANK(), DENSE_RANK() & ROW_NUMBER() → Views, Indexes & Stored Procedures → Real-World SQL Queries Whether you're a student, fresher, aspiring Data Analyst, or Software Developer, these questions will help you revise important concepts and build confidence. 🇮🇳 Get Complete 50 Page All 500 Q&A : https://lnkd.in/d4VtfzHu Find My All Complete PDF Notes : https://lnkd.in/dHnzHPUe 🌍Get Complete 50 Page 500 Q&A : https://lnkd.in/dMU3Gtq5 Save this post for your next SQL interview preparation! 🔖 #SQL #SQLInterview #SQLQueries #DataAnalytics #DataAnalyst #Database #MySQL #InterviewPreparation #SoftwareEngineering",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:28",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "sql",
+        "interview",
+        "developer",
+        "analyst"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Gondela Naveen •",
+    "profile_url": "https://www.linkedin.com/in/gondela-naveen/",
+    "group_name": "",
+    "date": "1d •",
+    "content": "🚀 30 DAYS OF DATA ENGINEERING – DAY 1/30 🎯 Day 1 – SQL Fundamentals Let's kick-start our 30-day Data Engineering learning journey with SQL! SQL is one of the most essential skills for every Data Engineer. Today, we covered the building blocks of SQL, including: 📚 Today's Learning Topics ✅ Introduction to SQL and its importance in Data Engineering ✅ DDL, DML, DQL, DCL and TCL ✅ Database, Schema, Tables, Rows and Columns ✅ CREATE, INSERT, UPDATE, DELETE, DROP and TRUNCATE ✅ SELECT, DISTINCT and WHERE ✅ ORDER BY and LIMIT ✅ SQL Data Types 💡 Key Takeaway: SQL is not just about retrieving data. It is one of the most important skills for building, transforming, validating and managing data pipelines. 🧑‍💻 Hands-on SQL Practice Challenge 🎯 Try solving these 8 SQL questions: Q1. SELECT Write a query to retrieve all records from the Employee table. Q2. Column Selection Retrieve only employee_name and salary from the Employee table. Q3. WHERE Find employees whose salary is greater than 45,000. Q4. DISTINCT Retrieve all unique department names. Q5. ORDER BY Display all employees in descending order of their salaries. Q6. LIMIT Retrieve the top 2 highest-paid employees. Q7. UPDATE Update Priya's salary to 65,000. Q8. DELETE Delete all employees belonging to the HR department. 🔥 Bonus Interview Questions: What is the difference between DELETE, TRUNCATE and DROP? What is the difference between WHERE and HAVING? What is the difference between DISTINCT and GROUP BY? 💬 Your Challenge: Try solving all 8 questions without looking at the answers. Share your SQL queries in the comments. Let's learn and grow together! 📌 Coming Next: Day 2 – SQL Operators, Conditions & NULL Handling Our 30-day journey will cover: SQL – Basic to Advanced Python for Data Engineering PySpark Google Cloud Platform (GCP) Services Real-time Data Engineering Scenarios One step closer to becoming a better Data Engineer! 🚀 Learn → Practice → Build → Grow! #30DaysOfDataEngineering #SQL #SQLPractice #DataEngineering #GCP #BigQuery #Python #PySpark #DataEngineer #LearnSQL #TechLearning",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:29",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "sql",
+        "interview",
+        "engineer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Aman kumar Singh •",
+    "profile_url": "https://www.linkedin.com/in/aman-kr-singh-/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "Learning SQL? Don't skip the fundamentals. 👇 Most beginners jump straight into writing queries. But to become confident in SQL, you first need to understand how databases actually work. So, I've created a 10-page SQL & DBMS revision guide covering the concepts every beginner should know. 📚 What's inside? - SQL & DBMS fundamentals - Keys and constraints - SQL Joins - Indexing - Normalization - Important interview concepts I've kept it simple, visual, and beginner-friendly. If you're learning SQL or preparing for interviews, save this carousel. You'll thank yourself later! 💬 Which SQL topic do you find most confusing? ♻️ Repost to help someone learning SQL. Follow Aman kr Singh for more Data Analytics learning resources. #SQL #DataAnalytics #DataAnalyst #LearnSQL #InterviewPreparation",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Junior Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:21:33",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Karan Patel •",
+    "profile_url": "https://www.linkedin.com/in/karanpatel3679/",
+    "group_name": "",
+    "date": "1mo •",
+    "content": "📌 We are hiring for multiple Data Analyst opportunities across the USA! Graduates in the U.S. (May 2025 – May 2026) — This is for you! We are actively working with direct clients across the U.S., backed by a strong network of 100+ direct vendors and Fortune 1000–connected partners, who are hiring for multiple Data Analytics and Business Intelligence opportunities. There are multiple opportunities across data analytics, business intelligence, reporting, data visualization, database management, and business operations. Roles included: Data Analyst Business Data Analyst Business Intelligence (BI) Analyst Junior Data Analyst SQL Analyst Reporting Analyst Data Quality Analyst Financial Data Analyst Operations Analyst Power BI Developer Tableau Developer Junior Business Analyst Experience: 0–3 years (Fresh graduates are strongly encouraged to apply!) Eligibility: U.S. graduates with valid work authorization (OPT/EAD) May 2025 / May 2026 graduates Green Card holders (GC) U.S. Citizens (USC) Work authorization and eligibility may vary by individual position. Candidates should review the requirements of each opening before applying. 📩 Interested? Comment \"INTERESTED\" below, and I'll reach out if your profile matches our current openings. You can also send me a DM with your resume for a quick review and next steps. #DataAnalyst #DataAnalytics #Hiring #USAJobs #DataJobs #BusinessIntelligence #SQL #PowerBI #Tableau #FreshGraduates #OPT #EAD",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Junior USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:20",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 80,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "management",
+        "sql",
+        "hiring",
+        "we are hiring",
+        "developer",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 80
+  },
+  {
+    "author": "Mansi Amin •",
+    "profile_url": "https://www.linkedin.com/in/mansi-amin-b6531a321/",
+    "group_name": "",
+    "date": "3mo •",
+    "content": "🚀 WE’RE HIRING | START YOUR IT CAREER IN THE USA 🇺🇸 🎓 Recent Graduate? Looking to Start Your Career in IT? If you’re a recent graduate ready to turn your education into real-world experience, we’re looking for motivated candidates to join our growing team! 💼 OPEN ENTRY-LEVEL POSITIONS 💻 Software Developer – Entry Level 🖥️ Junior Software Engineer 📊 Data Analyst ☁️ Cloud Support Associate 🔧 IT Support Specialist 🧑‍💻 Systems Analyst 📈 Business Analyst 🗄️ Database Analyst 🔐 Cybersecurity Analyst – Entry Level 🌐 Web Developer 📱 QA / Software Test Engineer ⚙️ IT Operations Associate 🎓 WHO CAN APPLY? We welcome graduates with backgrounds in: • Computer Science • Information Technology • Software Engineering • Data Science • Computer Engineering • Information Systems • Cybersecurity • Business Analytics • Related technical fields 📅 Graduation: May 2025 – December 2025 🇺🇸 LOCATION: United States 📌 U.S. Candidates Only 🛂 WORK AUTHORIZATION REQUIRED: ✅ OPT ✅ STEM OPT ✅ H-4 EAD ✅ Green Card ✅ U.S. Citizen ✨ WHY JOIN US? ✔ Gain practical industry experience ✔ Work on real-world technology projects ✔ Develop in-demand technical skills ✔ Collaborate with experienced professionals ✔ Build your professional network ✔ Grow your career in the U.S. technology industry 🎯 WHAT WE’RE LOOKING FOR We’re looking for candidates who are: ✔ Motivated and career-focused ✔ Strong communicators ✔ Willing to learn and grow ✔ Comfortable working in a team environment ✔ Interested in building a long-term career in technology 🚀 READY TO START YOUR IT CAREER? 💬 Comment “INTERESTED” below and our team will reach out. 📩 Send your updated resume: mansi.amin@normstechnologies.com ⚡ Limited opportunities available — apply now! #Hiring #NowHiring #ITHiring #ITJobs #TechJobs #SoftwareJobs #DataAnalyst #SoftwareDeveloper #ITSupport #BusinessAnalyst #EntryLevelJobs #RecentGraduates #NewGradJobs #OPTJobs #STEMOPT #USJobs #USHiring #TechnologyJobs #TechCareers",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [
+      "mansi.amin@normstechnologies.com"
+    ],
+    "search_query": "Database Developer Junior USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:21",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 80,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "hiring",
+        "looking for",
+        "developer",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 80
+  },
+  {
+    "author": "Ganesh Basode •",
+    "profile_url": "https://www.linkedin.com/in/ganesh-basode/",
+    "group_name": "",
+    "date": "1d • Edited •",
+    "content": "🚀 DSA + SQL Worked on Binary Tree problems and revised important SQL concepts. 🌳 1. DSA – Binary Trees (LeetCode) Solved 2 LeetCode problems: 222 – Count Complete Tree Nodes Learned how to use the properties of a Complete Binary Tree. Practiced recursion and subtree height calculations. 863 – All Nodes Distance K in Binary Tree Practiced tree traversal and recursion. Worked on finding nodes at a given distance from a target node. 💾 2. SQL – Revision Started revising SQL fundamentals and completed these topics: WHERE Clause ORDER BY DISTINCT DDL and DQL Aggregate Functions SQL Operators SQL Constraints Looking forward to learning more and improving every day! 🚀 #DSA #SQL #LeetCode #BinaryTree #ProblemSolving #Java #CodingPractice #100DaysOfCode #SoftwareDevelopment #ContinuousLearning #DeveloperJourney",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Junior USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:24",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "looking for"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Sakshi Gupta •",
+    "profile_url": "https://www.linkedin.com/in/sakshi-gupta-b47a2a39b/",
+    "group_name": "",
+    "date": "24m •",
+    "content": "Day 14 of Stepping Out of My Comfort Zone Today, I solved \"The Report\" challenge on HackerRank (Basic Join). • Non-Equi Joins: Joining two tables (Students and Grades) using BETWEEN on a numeric range (Min_Mark and Max_Mark) instead of an exact ID match. • Conditional Logic : Using a CASE WHEN expression to dynamically mask student names as NULL when their grade fallls below 8. • Multi - Level Sorting: Combining ORDER BY across multiple columns (Grade DESC, Name ASC, Marks ASC) to handle tie- breaking rules cleanly. #SQL #HackerRank #Join #Null #Database #excel #PythonDeveloper #SoftwareEngineer #BCA",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Junior USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:25",
     "match_validation": {
       "match_status": "NEEDS_REVIEW",
       "match_score": 55,
@@ -49,7 +512,8 @@
       "role_match": false,
       "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
       "matched_evidence": [
-        "data",
+        "database",
+        "sql",
         "USA"
       ],
       "validator_engine": "DETERMINISTIC"
@@ -58,17 +522,230 @@
     "match_score": 55
   },
   {
-    "author": "Aishwarya Wani •",
-    "profile_url": "https://www.linkedin.com/in/aishwarya-wani-abc01/",
+    "author": "Ashvina Govaliya •",
+    "profile_url": "https://www.linkedin.com/in/ashvina-govaliya-a8788b27a/",
     "group_name": "",
-    "date": "1w • Edited •",
-    "content": "📊 Sales Performance Analytics | SQL + Power BI From raw data to business insights: here is my first end-to-end analytics project. I transformed 5,901 rows of sales data into an interactive dashboard using MySQL and Power BI. 🛠️ Approach 1️⃣ Loaded the raw CSV data into MySQL 2️⃣ Modelled it into four related tables: Customers, Products, Orders and Order Items 3️⃣ Analysed it using JOINs, a view and window functions 4️⃣ Brought the joined data into Power BI and built DAX measures and interactive visuals 💡 Key Insights 🔹 $1.57M in sales, $175K in profit and an 11.19% profit margin 🔹 The West region leads with 33% of total sales 🔹 California is the top state, with about $335K in sales 🔹 Copiers are the most profitable sub-category 🔹 Sales rose sharply in the closing months of 2020 🎯 Skills Applied: Data Modelling | SQL | DAX | Data Visualization | Business Analysis Built on a sample US retail dataset (2019–2020). GitHub: https://lnkd.in/dPGeGGne I would welcome your feedback and suggestions. #SQL #MySQL #PowerBI #DataAnalytics #DataVisualization #DAX #BusinessIntelligence #PortfolioProject",
+    "date": "1mo •",
+    "content": "🚀 NOW HIRING | ENTRY-LEVEL IT OPPORTUNITIES | CANADA 🇨🇦 & USA 🇺🇸 Are you a recent graduate, fresher, or early-career IT professional looking to kick-start your career in Canada or the United States? We are exploring entry-level IT opportunities across multiple technical domains. 💼 Open Positions: Junior Software Developer Data Analyst Business Analyst IT Support Specialist QA Tester Junior Full Stack Developer Cloud Support Associate Junior Cybersecurity Analyst Systems Administrator Network Support Engineer Technical Support Engineer Junior DevOps Engineer Database Administrator UI/UX Designer 📌 Opportunity Details: Experience: 0–2 Years Locations: Canada 🇨🇦 & USA 🇺🇸 Work Type: Remote | Hybrid | On-site (depending on the opportunity) Candidates: Recent Graduates | Freshers | Early-Career Professionals 🎓 If you're looking to begin your IT career, this could be a great opportunity to explore exciting career possibilities. 📩 Interested? Comment \"INTERESTED\" below or DM your updated resume/profile to learn more about available opportunities. Let's take the next step in your IT career! 🚀 #CanadaJobs #USAJobs #ITJobs #TechJobs #EntryLevelJobs #FreshersJobs #GraduateJobs #HiringNow #NowHiring #CanadaHiring #USAHiring #TechHiring #InformationTechnology #SoftwareDeveloper #JuniorDeveloper #DataAnalyst #BusinessAnalyst #QATester #CybersecurityJobs #CloudComputing #CloudSupport #ITSupport #FullStackDeveloper #SystemsAdministrator #NetworkEngineer #DevOpsJobs #TechCareers #CareerOpportunities #JobSearch #JobSeekers #RecentGraduates #EarlyCareerProfessionals #RemoteJobs #HybridJobs #OnsiteJobs #NorthAmericaJobs #CanadianJobs #AmericanJobs #ITCareers",
     "activity_urn": null,
     "post_url": null,
     "emails": [],
-    "search_query": "Top Data Analysts USA",
+    "search_query": "Database Developer Junior USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-30T13:05:47",
+    "extracted_at": "2026-12-30T23:22:26",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 80,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "hiring",
+        "open position",
+        "developer",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 80
+  },
+  {
+    "author": "Aryan Nigam •",
+    "profile_url": "https://www.linkedin.com/in/aryan-nigam-4bb36936b/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "Excited to share my first project: FoodFlow DBMS(a full-stack Food Delivery Relational Database Management System) This semester, I wanted to go beyond textbook theory and actually put everything I learned in college together into one working system. It started with DBMS concepts - normalization, constraints, routines, triggers, and analytics, and along the way I also got hands-on practice with the developer workflow around it: PowerShell environments, MySQL server setup, spinning up a Flask backend live, debugging connections, and shipping it on Git/GitHub. Most of the core logic lives inside the database itself : ->PlaceNewOrder checks active offers and throws errors when something is invalid ->ListPendingDeliveries uses a cursor to queue open orders, paired with AssignDeliveryAgent for dispatch ->Triggers handle the boring stuff automatically — logging status changes to OrderStatusLog and recalculating restaurant ratings after a review ->Analytical views for HAVING, EXISTS, multi-joins, and subqueries Code and setup guide are up here if you want to check it out: https://lnkd.in/dvTP8fSc Feel free to share your thoughts!! #DBMS #MySQL #SQL #Python #Flask #GitHub #PowerShell #JIIT",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Junior USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:27",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "management",
+        "sql",
+        "developer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Amit Kumar •",
+    "profile_url": "https://www.linkedin.com/in/camit001/",
+    "group_name": "",
+    "date": "5d •",
+    "content": "🚀 300 Real-World SQL Interview Questions (SSMS / T-SQL) — Part 2 (Q51–Q100) Welcome back to Part 2 of my 6-part SQL Server interview series! If you're comfortable with joins and basic aggregations, Part 2 levels up with: ✅ Multi-level reporting chains (ancestor & descendant CTEs) ✅ T-SQL date math (DATEADD, DATEDIFF, DATETRUNC) & overlapping shifts ✅ Moving averages & rolling window frames ✅ Month-over-month & year-over-year growth comparisons ✅ Top N per group & percentile ranking Each query includes clean T-SQL syntax, execution flow, and the concept behind the pattern. Save this for revision and drop a comment if you're preparing for SQL/data engineering interviews! Curated by: Amit Kumar | Azure Data Engineer #SQL #TSQL #SSMS #WindowFunctions #CTE #DataEngineering #InterviewPrep",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:46",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview",
+        "engineer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "OneUmmah Data skills •",
+    "profile_url": "https://www.linkedin.com/in/oneummah-data-skills-a9b203277/",
+    "group_name": "",
+    "date": "4d •",
+    "content": "🚀 Want to strengthen your SQL skills and prepare for technical interviews? This collection covers 4 important SQL interview questions with practical solutions and step-by-step explanations. 📌 Topics covered: 🔹 SQL Query Execution Order – Understand how SQL processes a query. 🔹 Cumulative Sales – Use SUM() OVER() with PARTITION BY and ORDER BY. 🔹 Employee Salary vs Manager Salary – Solve using a Self JOIN. 🔹 Third Highest Salary – Apply DENSE_RANK() and a CTE. 🔹 Consecutive Purchases – Identify employees who made purchases for 3 consecutive days using multiple JOINs. 💡 These concepts help improve your problem-solving skills and prepare you for real-world SQL scenarios. 🎯 Interview Challenge: How would you find employees who purchased a product for at least 3 consecutive days? Can you solve it without looking at the solution? 👇 💬 Share your answer in the comments! 📌 Save this post for your next SQL interview preparation. Follow OneUmmah Data Skills for more SQL and Data Engineering learning content. #SQL #SQLInterview #SQLQueries #DataEngineering #SQLServer #WindowFunctions #DataAnalytics #OneUmmahDataSkills",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:50",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview",
+        "manager"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "OneUmmah Data skills •",
+    "profile_url": "https://www.linkedin.com/in/oneummah-data-skills-a9b203277/",
+    "group_name": "",
+    "date": "6d •",
+    "content": "🚀 Take your SQL interview preparation to the next level! Memorizing SQL syntax is not enough. Real interviews test how effectively you solve practical data problems using SQL. This collection covers 20 scenario-based SQL interview questions with queries and solutions. 📌 Key scenarios covered: Find the second-highest salary in each department. Calculate cumulative sales percentages. Find rolling 3-month sales totals. Identify customers with multiple purchases on the same day. Calculate month-over-month sales growth. Find customers with the longest purchase inactivity. Retrieve the latest product prices using ROW_NUMBER(). Rank customers by purchase frequency. Calculate median sales and moving averages. Detect sales anomalies using Z-scores. 💡 Skills you'll practise: Window Functions, CTEs, LAG(), DENSE_RANK(), ROW_NUMBER(), aggregations, and analytical SQL. 🎯 Interview Challenge: How would you find the top 10% of customers based on total spending? Share your SQL approach in the comments! 👇 Save this post for your next interview preparation. #SQL #SQLInterview #ScenarioBasedQuestions #DataEngineering #SQLQueries #WindowFunctions #DataAnalytics #InterviewPreparation #OneUmmahDataSkills",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:52",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "interview"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Nithesh Reddy •",
+    "profile_url": "https://www.linkedin.com/in/nithesh-reddy-69a11827b/",
+    "group_name": "",
+    "date": "12h •",
+    "content": "🚀 SQL Server – A Powerful Skill for Every Data Professional! Working with SQL Server is not just about writing queries. It's about solving real-time business problems and improving database performance. 💡 Key SQL concepts every SQL Developer should know: 🔹 Joins (INNER, LEFT, RIGHT, FULL) 🔹 Stored Procedures and Functions 🔹 CTEs and Subqueries 🔹 Triggers and Views 🔹 Indexing and Query Optimization 🔹 Window Functions (ROW_NUMBER, RANK, DENSE_RANK) 🔹 Performance Tuning 📌 Today's Interview Question: What is the difference between \"WHERE\" and \"HAVING\" in SQL Server? Share your answer in the comments! 👇 #SQL #SQLServer #MSSQL #SQLDeveloper #DatabaseDevelopment #QueryOptimization #DataEngineering #JobOpportunities",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:56",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "sql",
+        "interview",
+        "developer"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "sairam adaboina •",
+    "profile_url": "https://www.linkedin.com/in/sairam-adaboina/",
+    "group_name": "",
+    "date": "3d •",
+    "content": "I’m sharing my latest article on SQL Interview Preparation! A complete roadmap covering SQL fundamentals, Joins, Subqueries, CTEs, Window Functions, Advanced SQL Queries, Query Optimization, Database Concepts, and 50 important SQL interview questions. This guide is designed to help aspiring and experienced professionals prepare for SQL interviews and strengthen their practical knowledge. Read, learn, practice, and take your SQL skills to the next level! #SQL #SQLInterview #SQLInterviewPreparation #AdvancedSQL #SQLQueries #DataAnalyst #DataEngineer #DataAnalytics #DataEngineering #PowerBI #SQLServer #TechInterview #CareerGrowth",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer SQL USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:22:58",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 65,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "sql",
+        "interview"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 65
+  },
+  {
+    "author": "Lea Haidar •",
+    "profile_url": "https://www.linkedin.com/in/lea-haidar/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "What goes on behind the scenes of planning a wedding? We brought the answer to life through code. As part of our Database Systems course at the Lebanese American University, our team developed a Wedding Planning & Management System, a functional web application designed to organize and manage the many moving parts of a wedding, powered by database design, SQL programming, and a user friendly interface. 💻 What does the system include? Wedding Management: Create weddings, manage details, and update their status. Guest Management & RSVP: Manage invitations, guest responses, and attendance. Seating Management: Assign guests to tables while monitoring seating capacity. Vendor & Booking Management: Manage vendors, packages, and bookings. Financial Management: Track payments, refunds, adjustments, and additional expenses. Business Rules: Enforce database integrity through constraints and triggers. 🔐 Database & Security Features Beyond the interface, we implemented: A relational database with primary keys, foreign keys, and integrity constraints. SQL views and role based access control. Indexes and transactions following ACID properties. Business rules enforced through database triggers. An SQL Injection demonstration comparing vulnerable queries with secure parameterized queries. 🛠️ Technologies Used: MariaDB, SQL, PHP, HTML, and CSS. This project gave me valuable practical experience in database design, backend development, data integrity, and database security. It was a great opportunity to connect theoretical database concepts with a working application. A big thank you to my teammates Rawan Fawaz and Sirine Baalbaki for their collaboration throughout this project! #DatabaseManagement #SQL #MariaDB #PHP #WebDevelopment #DatabaseDesign #CyberSecurity #SoftwareEngineering #ComputerEngineering",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:23",
     "match_validation": {
       "match_status": "NEEDS_REVIEW",
       "match_score": 55,
@@ -78,7 +755,171 @@
       "role_match": false,
       "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
       "matched_evidence": [
+        "database",
+        "design",
+        "management",
+        "sql",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 55
+  },
+  {
+    "author": "Shiva Kumar Yallanti •",
+    "profile_url": "https://www.linkedin.com/in/shiva-kumar-yallanti/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "Last week, a retail client asked why their historical sales dashboards kept scrambling whenever store managers changed districts. It hit me that updating dimension tables in place is quietly costing teams months of dirty analytics. We finally ripped out the old update scripts and moved strictly to SCD Type 2 inside Synapse Analytics using T-SQL merge logic and ADF pipelines. Watching historical trends suddenly lock into place without breaking current reporting was honestly a relief. If your historical data keeps shifting under your feet, it’s probably time to give your dimension models an upgrade. #dataengineering #retailanalytics #azuresynapse #azuredatafactory #scdtype2 #python #datamodeling #dataops #lakehouse IMPLEMENTING SCD TYPE 2 IN SYNAPSE ▸ PIPELINE SETUP • ingest source data into adf • land raw files in adls gen2 • trigger daily delta pipelines ▸ STAGING & DELTA • load data into staging tables • apply python preprocessing steps • validate schema consistency ▸ T-SQL MERGE LOGIC • detect changed attribute values • expire current active records • insert new version rows ▸ WAREHOUSE SYNC • refresh dedicated sql pools • optimize clustered columnstore indexes • verify power bi model connections 💡 preserve history accurately to keep your analytics trustworthy over time.",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Management USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:23",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 55,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "sql",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 55
+  },
+  {
+    "author": "Sansika Kodithuwakku •",
+    "profile_url": "https://www.linkedin.com/in/sansika-kodithuwakku/",
+    "group_name": "",
+    "date": "6d •",
+    "content": "I published a write-up of AdhesiveIQ, a data engineering portfolio platform for fictional Northstar Adhesives. The project generates messy synthetic extracts, loads them into DuckDB and Snowflake, models a tested star schema with dbt, and evaluates AI questions and document search. Latest results: ➤ dbt 105/105 on DuckDB and Snowflake ➤ Retrieval 15/15 ➤ Analyst answer accuracy 0.575 → 1.000 after semantic-model fixes Read the article: https://lnkd.in/dqCCgmSu Code: https://lnkd.in/dR-ftzKY #DataEngineering #AnalyticsEngineering #dbt #Snowflake #DuckDB",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:45",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 57,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
         "data",
+        "data engineer",
+        "snowflake",
+        "analyst"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 57
+  },
+  {
+    "author": "",
+    "profile_url": null,
+    "group_name": "C2C and W2 positions/ Direct clients/ Implementation Partners/All Over USA",
+    "date": "8mo •",
+    "content": "Data Analyst Remote USA 8+ years Duties/Responsibilities Coordinate various data sources within an organization Perform data profiling and discovery Gather and interpret business requirements Create data documentation Perform data modeling and design Education Bachelor’s degree in Information Systems, Business Administration, Computer Science, or a related field; or equivalent professional experience. Required Experience: Two (2) plus years of experience working on data migration or data integration projects with specific experience in cleaning data, running basic reports, and maintaining existing dashboards. Two (2) plus years of SQL experience writing queries to extract data from relational databases Preferred Experience Experience with programming languages commonly used for data analysis, such as Python or R Experience with data visualization tools such as Tableau, Power BI, or Looker Completion of two or more full-scale data migration projects (legacy to cloud or legacy to modern ERP/CRM) Experience working on a development team Previous experience working in an Agile/Scrum environment ETL Developer Remote Duties/Responsibilities Develop and maintain data models and data mappings Ensure data quality and integrity by implementing data validation and error-handling processes Required Experience Two (2) + years of advanced SQL experience writing complex queries, joins, and stored procedures to identify anomalies and transform data types Four (4) + years of experience working on data migration or data integration projects, including building automated and repeatable workflows, performance tuning, data cleansing, API integration, audit logging, and exception handling Preferred Experience Completion of two or more full-scale data migration projects (legacy to cloud or legacy to modern ERP/CRM) Experience with enterprise ETL tools such as Informatica, Talend, AWS Glue, Azure Data Factory, or SSIS Experience with scripting languages such as Python, PowerShell, or Java Experience working on a development team Experience with client engagements across design, delivery, deployment, and ongoing maintenance Previous experience working in an Agile/Scrum environment Email: roshini.d@eraytec.com",
+    "activity_urn": "urn:li:activity:7449822590837284864",
+    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7449822590837284864/",
+    "emails": [
+      "roshini.d@eraytec.com"
+    ],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:48",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 80,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "design",
+        "sql",
+        "developer",
+        "analyst",
+        "years of experience",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 80
+  },
+  {
+    "author": "Amalesh Kumar •",
+    "profile_url": "https://www.linkedin.com/in/amaleshkumar/",
+    "group_name": "",
+    "date": "3w • Edited •",
+    "content": "🚨 Hiring: Oracle PL/SQL Developer 🚨 📍 Location: Remote [US] 🕒 Duration: 10+ Months Contract We are seeking an experienced Oracle PL/SQL Developer to join a high-performing team supporting enterprise-level, high-volume transactional systems. The ideal candidate will have strong expertise in Oracle database development, advanced SQL programming, data modeling, and performance optimization. Key Responsibilities: ✅ Develop and maintain Oracle PL/SQL solutions ✅ Create and optimize stored procedures, packages, functions, triggers, and views ✅ Design logical and physical data models ✅ Implement complex business logic within Oracle databases ✅ Perform query optimization and database performance tuning ✅ Troubleshoot production issues and support critical database applications Required Skills: 🔹 Oracle PL/SQL 🔹 Advanced SQL Development 🔹 Stored Procedures, Packages, Functions & Triggers 🔹 Query Optimization & Performance Tuning 🔹 Execution Plan Analysis 🔹 Data Modeling (Logical & Physical) 🔹 SQL Developer / TOAD 🔹 Git & Agile Methodologies Top 5 Must-Have Skills: ⭐ Oracle PL/SQL ⭐ Stored Procedures, Packages & Functions ⭐ Advanced SQL Development ⭐ Query Optimization & Performance Tuning ⭐ Data Modeling (Logical & Physical) If you have strong hands-on experience building complex business logic in Oracle databases and optimizing high-volume transactional systems, we'd love to connect. 📩 Interested candidates can share their updated resume at amalesh.k@kaygen.com #OraclePLSQL #OracleDeveloper #PLSQLDeveloper #SQLDeveloper #DatabaseDeveloper #OracleDatabase #RemoteJobs #ContractJobs #HiringNow #TechJobs #OpenToWork #usjobs #usitjobs #usa #w2 #uscontract #DBEngineer #databaseengineer #",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [
+      "amalesh.k@kaygen.com"
+    ],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:49",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 80,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "database",
+        "design",
+        "sql",
+        "hiring",
+        "w2",
+        "developer",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 80
+  },
+  {
+    "author": "ADITYA KALYAN •",
+    "profile_url": "https://www.linkedin.com/in/adityaakalyan/",
+    "group_name": "",
+    "date": "4d •",
+    "content": "Day 14/365 : Good data engineers design tables, not just query them. Bad table design causes duplicate data, wrong updates and slow fixes later. Normalization helps you avoid all three. 🟡 5 concepts to know : ✔️ 1NF – Atomic values, no repeating groups. ✔️ 2NF – No partial dependency on the key. ✔️ 3NF – No transitive dependency. ✔️ BCNF – Every determinant is a candidate key. ✔️ Denormalization – Trade integrity for read speed. 🟡 Real-world applications : ✔️ Reduce data redundancy. ✔️ Avoid update anomalies. ✔️ Keep data consistent. ✔️ DE normalize for analytics. 🟡 Rule of thumb : ✔️ Normalize for writes (OLTP). ✔️ De normalize for reads (analytics). Don't memorize the normal forms. Understand the problem each one solves. 🟡 Question : Normalized or denormalized, which do you prefer? ♻️ Repost to help someone Day 13 : https://lnkd.in/dx9ENam9 Tomorrow : #Day15 ADITYA KALYAN Team - Data Detective Club (Learning Community) #SQL #DataEngineering #DataAnalytics #AdityaAnalytics #DataDetectiveClub #SQLDeveloper #365DaysChallenge",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Database Developer Database Design USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T23:23:52",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 55,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "design",
+        "sql",
         "USA"
       ],
       "validator_engine": "DETERMINISTIC"

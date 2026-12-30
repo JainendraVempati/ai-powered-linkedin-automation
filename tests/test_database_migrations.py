@@ -31,6 +31,7 @@ EXPECTED_PHASE3_TABLES = {
     "email_suppression",
     "gmail_sync_state",
     "match_validation_results",
+    "search_history_posts",
 }
 
 EXPECTED_PHASE3_INDEXES = {
@@ -42,6 +43,7 @@ EXPECTED_PHASE3_INDEXES = {
     "idx_email_replies_user",
     "idx_followup_tracking_user",
     "idx_user_email_accounts_user",
+    "idx_shp_user_removed",
 }
 
 
@@ -78,9 +80,10 @@ def test_fresh_database_creates_all_tables_and_indexes(tmp_path):
             (8, "customized_resume_drafts"),
             (9, "candidate_matching_and_bcc"),
             (10, "search_scoping_on_jobs"),
+            (11, "search_history_posts"),
         ]
         assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 10
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 11
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
     finally:
         conn.close()
@@ -94,7 +97,7 @@ def test_migrations_are_idempotent(tmp_path):
         conn.commit()
         assert second_run == []
         count = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
-        assert count == 10
+        assert count == 11
     finally:
         conn.close()
 

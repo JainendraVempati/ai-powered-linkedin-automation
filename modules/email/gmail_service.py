@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import html
 import logging
 import mimetypes
 import os
@@ -177,6 +178,87 @@ def get_smtp_config() -> tuple[str, str, str, int]:
     return smtp_email, smtp_password, smtp_host, smtp_port
 
 
+_SECTION_HEADING_RE = re.compile(r"^[A-Z0-9][A-Z0-9 &/,_-]{2,}:$")
+_LABEL_VALUE_RE = re.compile(r"^([A-Za-z0-9 &/,()._-]{2,48}):\s+(.+)$")
+_URL_RE = re.compile(r"(https?://[^\s<>]+)")
+
+
+def _format_inline_html(text: str) -> str:
+    escaped = html.escape(text)
+    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = _URL_RE.sub(
+        lambda m: f'<a href="{m.group(1)}" style="color:#1d4ed8;text-decoration:underline;">{m.group(1)}</a>',
+        escaped,
+    )
+    return escaped
+
+
+def render_email_html(body: str) -> str:
+    """Render structured plain-text submission emails into clean, scannable recruiter-friendly HTML."""
+    lines = (body or "").splitlines()
+    blocks: list[str] = []
+    bullet_items: list[str] = []
+
+    def _flush_bullets() -> None:
+        if not bullet_items:
+            return
+        blocks.append(
+            '<ul style="margin:6px 0 14px 0;padding-left:20px;line-height:1.6;">'
+            + "".join(bullet_items)
+            + "</ul>"
+        )
+        bullet_items.clear()
+
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            _flush_bullets()
+            continue
+        if line.startswith(("• ", "- ", "* ")):
+            item_text = line[2:].strip()
+            kv = _LABEL_VALUE_RE.match(item_text)
+            if kv:
+                formatted = f"<strong>{html.escape(kv.group(1))}:</strong> {_format_inline_html(kv.group(2))}"
+            else:
+                formatted = _format_inline_html(item_text)
+            bullet_items.append(f'<li style="margin:4px 0;">{formatted}</li>')
+            continue
+
+        _flush_bullets()
+        if _SECTION_HEADING_RE.match(line) or line in {
+            "Recruiter Contact Information:",
+            "Original LinkedIn Job Post URL:",
+        }:
+            blocks.append(
+                f'<h3 style="margin:16px 0 6px 0;font-size:13px;letter-spacing:0.04em;'
+                f'text-transform:uppercase;color:#0f172a;border-bottom:1px solid #e2e8f0;'
+                f'padding-bottom:4px;">{html.escape(line)}</h3>'
+            )
+            continue
+
+        kv = _LABEL_VALUE_RE.match(line)
+        if kv and not line.startswith("http"):
+            blocks.append(
+                f'<p style="margin:4px 0;line-height:1.6;">'
+                f'<strong>{html.escape(kv.group(1))}:</strong> {_format_inline_html(kv.group(2))}</p>'
+            )
+        else:
+            blocks.append(
+                f'<p style="margin:8px 0;line-height:1.6;">{_format_inline_html(line)}</p>'
+            )
+
+    _flush_bullets()
+    inner = "\n".join(blocks)
+    return (
+        '<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#f8fafc;'
+        'font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1e293b;">'
+        '<div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;'
+        'border-radius:8px;padding:24px;">'
+        f"{inner}"
+        "</div></body></html>"
+    )
+
+
 def build_submission_email_message(
     *,
     sender_email: str,
@@ -189,7 +271,7 @@ def build_submission_email_message(
     attachments: list[dict[str, Any]] | None = None,
     include_bcc_header: bool = True,
 ) -> EmailMessage:
-    """Construct a MIME EmailMessage with From, To, Subject, optional Bcc, and attachments."""
+    """Construct a MIME EmailMessage with From, To, Subject, optional Bcc, HTML alternative, and attachments."""
     msg = EmailMessage()
     msg["To"] = recipient_email.strip()
     msg["From"] = sender_email.strip()
@@ -208,6 +290,7 @@ def build_submission_email_message(
     if references:
         msg["References"] = references
     msg.set_content(body)
+    msg.add_alternative(render_email_html(body), subtype="html")
 
     for att in attachments or []:
         data = att.get("data")
