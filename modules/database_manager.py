@@ -348,7 +348,12 @@ def insert_recruiter(conn: sqlite3.Connection, post: dict[str, Any]) -> int | No
     return int(row["id"]) if row else None
 
 
-def insert_job(conn: sqlite3.Connection, post: dict[str, Any], source_key: str) -> int:
+def insert_job(
+    conn: sqlite3.Connection,
+    post: dict[str, Any],
+    source_key: str,
+    search_id: int | None = None,
+) -> int:
     normalized = normalize_employment_fields(dict(post))
     arrangements = normalized.get("employment_arrangement") or []
     contracts = normalized.get("contract_type") or []
@@ -379,6 +384,7 @@ def insert_job(conn: sqlite3.Connection, post: dict[str, Any], source_key: str) 
         clean_text(normalized.get("confidence")),
         clean_text(normalized.get("summary")),
         now,
+        search_id,
     )
     conn.execute(
         """INSERT OR IGNORE INTO job_requirements
@@ -386,10 +392,15 @@ def insert_job(conn: sqlite3.Connection, post: dict[str, Any], source_key: str) 
          location, country, employment_type, employment_arrangement, contract_type, work_mode,
          work_authorization, contract_duration, rate_or_salary,
          job_responsibilities, eligibility_requirements, company_name,
-         client_name, vendor_name, duplicate_status, duplicate_group, confidence, summary, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+         client_name, vendor_name, duplicate_status, duplicate_group, confidence, summary, created_at, search_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         values,
     )
+    if search_id is not None:
+        conn.execute(
+            "UPDATE job_requirements SET search_id = ? WHERE source_key = ?",
+            (search_id, source_key),
+        )
     row = conn.execute("SELECT id FROM job_requirements WHERE source_key = ?", (source_key,)).fetchone()
     if not row:
         raise RuntimeError("Could not retrieve inserted job requirement")
@@ -731,7 +742,12 @@ def _detect_record_mode(post: dict[str, Any], default_mode: str | None) -> str:
     return default_mode or MODE_RECRUITMENT
 
 
-def import_records(input_path: Path, db_path: Path, search_mode: str | None = None) -> dict[str, int]:
+def import_records(
+    input_path: Path,
+    db_path: Path,
+    search_mode: str | None = None,
+    search_id: int | None = None,
+) -> dict[str, int]:
     if not input_path.exists():
         raise FileNotFoundError(f"Input JSON file not found: {input_path}")
 
@@ -772,9 +788,14 @@ def import_records(input_path: Path, db_path: Path, search_mode: str | None = No
                 source_key = make_source_key(post)
 
                 exists = conn.execute(
-                    "SELECT 1 FROM post_sources WHERE source_key = ?", (source_key,)
+                    "SELECT id, job_id FROM post_sources WHERE source_key = ?", (source_key,)
                 ).fetchone()
                 if exists:
+                    if search_id is not None and exists["job_id"] is not None:
+                        conn.execute(
+                            "UPDATE job_requirements SET search_id = ? WHERE id = ?",
+                            (search_id, int(exists["job_id"])),
+                        )
                     counts["duplicate_source_posts_skipped"] += 1
                     continue
 
@@ -813,15 +834,20 @@ def import_records(input_path: Path, db_path: Path, search_mode: str | None = No
                         counts["business_contacts_created_or_reused"] += 1
 
                 elif category == "JOB_REQUIREMENT" or post.get("is_job_requirement") is True:
-                    job_id = insert_job(conn, post, source_key)
-                    counts["jobs_inserted"] += 1
-                    recruiter_id = insert_recruiter(conn, post)
-                    if recruiter_id is not None:
-                        conn.execute(
-                            "INSERT OR IGNORE INTO job_recruiter_contacts (job_id, recruiter_id) VALUES (?, ?)",
-                            (job_id, recruiter_id),
-                        )
-                        counts["recruiters_created_or_reused"] += 1
+                    from modules.filtering import is_usa_job
+
+                    if not is_usa_job(post):
+                        counts["irrelevant_posts_logged"] += 1
+                    else:
+                        job_id = insert_job(conn, post, source_key, search_id=search_id)
+                        counts["jobs_inserted"] += 1
+                        recruiter_id = insert_recruiter(conn, post)
+                        if recruiter_id is not None:
+                            conn.execute(
+                                "INSERT OR IGNORE INTO job_recruiter_contacts (job_id, recruiter_id) VALUES (?, ?)",
+                                (job_id, recruiter_id),
+                            )
+                            counts["recruiters_created_or_reused"] += 1
 
                 elif category in {"CANDIDATE_MARKETING", "BENCH_MARKETING"}:
                     if insert_candidate_marketing(conn, post, source_key):

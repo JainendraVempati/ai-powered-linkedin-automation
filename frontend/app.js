@@ -335,8 +335,8 @@ function renderJobCard(j) {
         <div class="card-actions">
           <span class="source-tag">Source: LinkedIn</span>
           ${
-            j.post_url
-              ? `<a href="${esc(j.post_url)}" target="_blank" rel="noopener" class="ext-link" data-stop-card="1">Original post ↗</a>`
+            sanitizeHref(j.post_url)
+              ? `<a href="${esc(sanitizeHref(j.post_url))}" target="_blank" rel="noopener" class="ext-link" data-stop-card="1">Original post ↗</a>`
               : ""
           }
         </div>
@@ -677,6 +677,7 @@ async function showJob(id) {
   try {
     const d = await api(`/api/jobs/${id}`);
     const j = d.job;
+    const safePostUrl = sanitizeHref(j.post_url);
     const fields = [
       ["Job title", j.job_title],
       ["Related titles", listText(j.related_titles)],
@@ -704,6 +705,14 @@ async function showJob(id) {
     $("#modalTitle").textContent = j.job_title || "Job requirement";
     $("#modalBody").innerHTML = `
       <div class="detail-grid">
+        <div class="detail-item" style="grid-column:1/-1">
+          <label>LinkedIn Post URL</label>
+          <div>${
+            safePostUrl
+              ? `<a href="${esc(safePostUrl)}" target="_blank" rel="noopener">${esc(safePostUrl)} ↗</a>`
+              : `<span class="muted-inline">Post URL not captured for this post</span>`
+          }</div>
+        </div>
         ${fields
           .map(
             ([k, v]) => `
@@ -729,7 +738,7 @@ async function showJob(id) {
                       ${emails.length ? emails.map((e) => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join(", ") : "No email"}
                       ${r.recruiter_company ? ` · ${esc(r.recruiter_company)}` : ""}
                       ${phones.length ? ` · ${esc(phones.join(", "))}` : ""}
-                      ${r.recruiter_profile ? ` · <a href="${esc(r.recruiter_profile)}" target="_blank" rel="noopener">Profile ↗</a>` : ""}
+                      ${safePostUrl ? ` · <a href="${esc(safePostUrl)}" target="_blank" rel="noopener">LinkedIn Post ↗</a>` : ""}
                     </div>
                   </div>`;
               })
@@ -741,16 +750,21 @@ async function showJob(id) {
       ${
         d.sources.length
           ? d.sources
-              .map(
-                (s) => `
+              .map((s) => {
+                const srcPostUrl = sanitizeHref(s.post_url) || safePostUrl;
+                return `
                 <div class="evidence-box">
                   <div class="evidence-head">
                     <span>${esc(s.date_text || "Date unknown")} · ${esc(s.linkedin_author || s.linkedin_group_name || "Unknown author")} ${s.search_query ? `· Query: "${esc(s.search_query)}"` : ""}</span>
-                    ${s.post_url ? `<a href="${esc(s.post_url)}" target="_blank" rel="noopener">Open original post ↗</a>` : ""}
+                    ${
+                      srcPostUrl
+                        ? `<a href="${esc(srcPostUrl)}" target="_blank" rel="noopener">Open LinkedIn Post ↗</a>`
+                        : `<span class="muted-inline">Post URL unavailable</span>`
+                    }
                   </div>
                   <p>${esc(s.original_content || "No original content recorded.")}</p>
-                </div>`
-              )
+                </div>`;
+              })
               .join("")
           : `<div class="empty">No source record linked.</div>`
       }
@@ -1729,8 +1743,12 @@ function renderDraftAttachmentsHtml(attachments, isSent) {
 
 async function openDraftModal(draftId, accounts) {
   let d;
+  let preview = null;
   try {
-    d = await api(`/api/email/drafts/${draftId}`);
+    [d, preview] = await Promise.all([
+      api(`/api/email/drafts/${draftId}`),
+      api(`/api/email/drafts/${draftId}/preview`).catch(() => null),
+    ]);
   } catch (e) {
     toast(e.message || "Could not load draft.");
     return;
@@ -1739,13 +1757,27 @@ async function openDraftModal(draftId, accounts) {
   const isRecruitmentJob = d.activity_type === "JOB";
   let customizedAttachmentId = d.customized_resume_attachment_id || null;
   const attachments = d.attachments || [];
+  const bccList = (preview && preview.bcc_emails) || [];
+  const valErrors = (preview && preview.validation_errors) || [];
+  const previewBlock = isRecruitmentJob && preview ? `
+    <div class="draft-attachments-box" style="margin-bottom:12px;background:#f8fafc;border-color:#cbd5e1">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--ink)">FINAL SUBMISSION PREVIEW</div>
+      <div style="font-size:12px;line-height:1.5;color:var(--ink)">
+        <div><strong>Recruiter:</strong> ${esc(preview.recruiter_name || "Hiring Manager")} (${esc(preview.recruiter_email || "Missing")})</div>
+        <div><strong>Mandatory BCC (Hidden from Recruiter):</strong> ${bccList.length ? esc(bccList.join(", ")) : '<span style="color:#dc2626">Not configured</span>'}</div>
+        ${preview.linkedin_job_url ? `<div><strong>LinkedIn Post URL:</strong> <a href="${esc(preview.linkedin_job_url)}" target="_blank" rel="noopener">${esc(preview.linkedin_job_url)}</a></div>` : ""}
+        <div><strong>Resume Attachment:</strong> ${preview.attachment_filenames?.length ? esc(preview.attachment_filenames.join(", ")) : '<span style="color:#dc2626">Missing</span>'}</div>
+      </div>
+      ${valErrors.length ? `<div style="margin-top:6px;font-size:12px;color:#dc2626"><strong>Validation Warning:</strong> ${esc(valErrors.join(" | "))}</div>` : ""}
+    </div>` : "";
   $("#modalEyebrow").textContent = isSent ? "COMPLETED EMAIL (SENT)" : "EMAIL DRAFT REVIEW";
   $("#modalTitle").textContent = d.subject || "Draft";
   const accountOptions = (accounts || [])
-    .map((a) => `<option value="${a.account_id}">${esc(a.email_address)}</option>`)
+    .map((a) => `<option value="${a.account_id}">${esc(a.email_address)} (${esc(a.provider || "Gmail")})</option>`)
     .join("");
 
   $("#modalBody").innerHTML = `
+    ${previewBlock}
     <form id="draftEditForm">
       <div class="profile-form-grid">
         <label style="grid-column:1/-1">Recipient Email<input type="email" id="draftRecipient" value="${esc(d.recipient_email || "")}" ${isSent ? "readonly" : "required"}></label>

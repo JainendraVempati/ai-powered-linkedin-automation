@@ -294,8 +294,248 @@ def _recruitment_specific_keywords(search_context: dict | None) -> list[str]:
     return tokens
 
 
+_US_STATES = {
+    "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
+    "delaware", "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa",
+    "kansas", "kentucky", "louisiana", "maine", "maryland", "massachusetts", "michigan",
+    "minnesota", "mississippi", "missouri", "montana", "nebraska", "nevada", "new hampshire",
+    "new jersey", "new mexico", "new york", "north carolina", "north dakota", "ohio",
+    "oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina", "south dakota",
+    "tennessee", "texas", "utah", "vermont", "virginia", "washington", "west virginia",
+    "wisconsin", "wyoming", "district of columbia", "washington dc", "washington d.c.",
+}
+
+_US_STATE_ABBRS = {
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN",
+    "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV",
+    "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN",
+    "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC", "PR", "GU", "VI", "AS", "MP",
+}
+
+_US_TERRITORIES = {
+    "puerto rico", "guam", "u.s. virgin islands", "us virgin islands",
+    "virgin islands", "american samoa", "northern mariana islands",
+}
+
+_US_METRO_CITIES = {
+    "new york city", "nyc", "manhattan", "brooklyn", "san francisco", "bay area",
+    "silicon valley", "los angeles", "san diego", "san jose", "sacramento", "chicago",
+    "houston", "dallas", "austin", "san antonio", "fort worth", "dfw", "seattle",
+    "bellevue", "boston", "cambridge", "atlanta", "miami", "tampa", "orlando",
+    "jacksonville", "denver", "boulder", "phoenix", "scottsdale", "philadelphia",
+    "pittsburgh", "charlotte", "raleigh", "durham", "rtp", "minneapolis", "st. paul",
+    "detroit", "nashville", "salt lake city", "las vegas", "columbus", "indianapolis",
+    "kansas city", "portland", "st. louis", "baltimore", "washington, dc", "nova",
+    "northern virginia", "reston", "tysons", "herndon", "newark", "jersey city",
+    "charleston", "cincinnati", "cleveland", "milwaukee", "omaha", "richmond",
+    "san juan",
+}
+
+_US_COUNTRY_TERMS = {
+    "usa", "u.s.a.", "u.s.", "united states", "united states of america",
+}
+
+_US_REMOTE_PATTERNS = (
+    r"\b(?:us|u\.s\.|usa|united\s+states)\s*[-–/|,()]*\s*remote\b",
+    r"\bremote\s*[-–/|,()]*\s*(?:us|u\.s\.|usa|united\s+states)\b",
+    r"\bremote\s+(?:within|across|in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states)\b",
+    r"\b(?:must\s+be\s+(?:located|based|residing)\s+in|only\s+(?:for|open\s+to)\s+(?:candidates|applicants)\s+in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states)\b",
+    r"\b(?:us|u\.s\.|usa|united\s+states)\s+(?:only|based\s+(?:only|candidates|applicants)|residents?\s+only)\b",
+    r"\b(?:100%\s+)?remote\s+\((?:us|usa|united\s+states)[^)]*\)",
+)
+
+_GLOBAL_REMOTE_PATTERNS = (
+    r"\b(?:worldwide|global\s+remote|remote\s*[-–/|()]*\s*(?:worldwide|global|anywhere|international))\b",
+    r"\bwork\s+from\s+anywhere\b",
+    r"\bopen\s+to\s+(?:all\s+countries|candidates\s+(?:globally|worldwide))\b",
+    r"\bremote\s*[-–/|()]*\s*(?:emea|apac|latam|europe|eu|uk|canada|india)\b",
+)
+
+_NON_US_REGION_TERMS = {
+    "europe", "eu", "emea", "apac", "latam", "asia", "european union",
+    "united kingdom", "uk", "england", "london", "india", "bengaluru", "bangalore",
+    "hyderabad", "pune", "mumbai", "delhi", "noida", "gurgaon", "chennai",
+    "canada", "toronto", "vancouver", "montreal", "ottawa", "calgary",
+    "australia", "sydney", "melbourne", "germany", "berlin", "munich",
+    "france", "paris", "singapore", "philippines", "manila", "mexico", "brazil",
+    "ireland", "dublin", "netherlands", "amsterdam", "poland", "warsaw",
+    "spain", "madrid", "italy", "milan", "uae", "dubai",
+}
+
+_HQ_CONTEXT_RE = re.compile(
+    r"\b(?:headquartered|hq|head\s+office|based\s+company|us[- ]based\s+(?:client|company|firm|startup))\s+(?:in|at)\s+[^.!?\n]{1,60}",
+    re.IGNORECASE,
+)
+
+
+def _find_non_us_locations(text: str) -> list[str]:
+    low = (text or "").lower()
+    hits: list[str] = []
+    for canon, aliases in COUNTRY_ALIASES.items():
+        if canon == "usa":
+            continue
+        for alias in aliases:
+            if len(alias) <= 2 and alias not in {"uk"}:
+                continue
+            if re.search(rf"\b{re.escape(alias)}\b", low):
+                hits.append(canon)
+                break
+    for country in _WORLD_COUNTRIES:
+        if country in _US_TERRITORIES:
+            continue
+        if re.search(rf"\b{re.escape(country)}\b", low):
+            hits.append(country)
+    for term in _NON_US_REGION_TERMS:
+        if re.search(rf"\b{re.escape(term)}\b", low) and term not in hits:
+            hits.append(term)
+    # Deduplicate preserving order
+    out: list[str] = []
+    for h in hits:
+        if h not in out:
+            out.append(h)
+    return out
+
+
+def _has_us_location_signal(text: str) -> bool:
+    if not text:
+        return False
+    low = text.lower()
+    for term in _US_COUNTRY_TERMS | _US_STATES | _US_TERRITORIES | _US_METRO_CITIES:
+        if re.search(rf"\b{re.escape(term)}\b", low):
+            return True
+    if re.search(r"\bus\b", low):
+        return True
+    # Match City, ST or ST 12345 (case-sensitive on state abbreviation)
+    for m in re.finditer(r"(?:,\s*|\b)([A-Z]{2})(?:\s+\d{5}\b|\b)", text):
+        if m.group(1) in _US_STATE_ABBRS:
+            return True
+    return False
+
+
+def evaluate_usa_job_location(post: dict) -> tuple[bool, str, str]:
+    """
+    Determine whether a job posting is genuinely located in the USA (or US-restricted remote).
+    Returns (is_usa, status_code, reason).
+    """
+    raw_loc = post.get("location")
+    if isinstance(raw_loc, list):
+        loc_str = ", ".join(str(x).strip() for x in raw_loc if str(x).strip())
+    else:
+        loc_str = str(raw_loc or "").strip()
+    country_str = str(post.get("country") or "").strip()
+    work_mode = str(post.get("work_mode") or "").strip().upper()
+    title_str = str(post.get("job_title") or "").strip()
+    desc_str = str(post.get("original_content") or post.get("content") or post.get("summary") or "").strip()
+
+    # Strip company HQ mentions from description before checking job location so
+    # "US-headquartered company hiring in Bangalore" does not cause a false positive.
+    desc_no_hq = _HQ_CONTEXT_RE.sub(" ", desc_str)
+    primary_loc_blob = f"{loc_str} {country_str}".strip()
+
+    # 1. Explicit non-US location in structured location/country fields
+    primary_non_us = _find_non_us_locations(primary_loc_blob)
+    if primary_non_us and not _has_us_location_signal(primary_loc_blob):
+        return False, "REJECTED_NON_USA", f"Job location is outside the USA ({', '.join(primary_non_us[:3])})."
+
+    # 2. Check description for explicit foreign job placement (e.g. "Location: Toronto", "based in India")
+    explicit_foreign_job_re = re.compile(
+        r"\b(?:location|based\s+in|work\s+from|onsite\s+in|hybrid\s+in|candidates?\s+in|open\s+to\s+candidates?\s+in)\s*[:\-]?\s*([A-Za-z ,/]+)",
+        re.IGNORECASE,
+    )
+    for m in explicit_foreign_job_re.finditer(desc_no_hq):
+        snippet = m.group(1)[:60]
+        foreign_hits = _find_non_us_locations(snippet)
+        if foreign_hits and not _has_us_location_signal(snippet):
+            return False, "REJECTED_NON_USA", f"Job description specifies non-USA location ({', '.join(foreign_hits[:2])})."
+
+    full_blob = f"{primary_loc_blob} {title_str} {desc_no_hq}".strip()
+    is_remote = work_mode == "REMOTE" or bool(re.search(r"\bremote\b", full_blob, re.IGNORECASE))
+    has_us_remote = any(re.search(pat, full_blob, re.IGNORECASE) for pat in _US_REMOTE_PATTERNS)
+    has_global_remote = any(re.search(pat, full_blob, re.IGNORECASE) for pat in _GLOBAL_REMOTE_PATTERNS)
+
+    # 3. Worldwide / multi-country remote without explicit US restriction
+    if is_remote and has_global_remote and not has_us_remote:
+        return False, "REJECTED_GLOBAL_REMOTE", "Remote job is worldwide or non-US without explicit USA eligibility."
+
+    # 4. Explicit non-US mentions in description without US signal
+    desc_non_us = _find_non_us_locations(desc_no_hq)
+    if desc_non_us and not _has_us_location_signal(primary_loc_blob) and not has_us_remote:
+        return False, "REJECTED_NON_USA", f"Job indicates non-USA location ({', '.join(desc_non_us[:3])})."
+
+    # 5. Remote job: require explicit US location or explicit US remote restriction
+    if is_remote:
+        if has_us_remote or _has_us_location_signal(primary_loc_blob):
+            return True, "USA_ELIGIBLE", "Remote job explicitly eligible/restricted to the USA."
+        if _has_us_location_signal(desc_no_hq) and not desc_non_us:
+            return True, "USA_ELIGIBLE", "Remote job specifies USA location."
+        return False, "REJECTED_UNVERIFIED_REMOTE", "Remote job does not explicitly establish USA eligibility."
+
+    # 6. Non-remote / hybrid / onsite: require clear US state, city, territory, or country
+    if _has_us_location_signal(primary_loc_blob) or _has_us_location_signal(desc_no_hq):
+        if primary_non_us:
+            return False, "REJECTED_NON_USA", f"Job location includes non-USA region ({', '.join(primary_non_us[:2])})."
+        return True, "USA_ELIGIBLE", "Job is located in the USA."
+
+    return False, "REJECTED_LOCATION_UNVERIFIED", "Could not verify that job is located in the USA."
+
+
+def is_usa_job(post: dict) -> bool:
+    """Boolean convenience wrapper around evaluate_usa_job_location."""
+    ok, _, _ = evaluate_usa_job_location(post)
+    return ok
+
+
+_EXP_FIELD_YEARS_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:[-–]\s*\d+(?:\.\d+)?)?\s*(?:years?|yrs?)?", re.IGNORECASE)
+_EXP_TEXT_YEARS_RE = re.compile(
+    r"(?:minimum|min\.?|at\s+least|require[sd]?|with)?\s*(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:[-–]\s*\d+(?:\.\d+)?)?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:relevant\s+|hands-on\s+)?(?:experience|exp)\b"
+    r"|\bexperience\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:[-–]\s*\d+(?:\.\d+)?)?\s*(?:years?|yrs?)",
+    re.IGNORECASE,
+)
+
+
+def extract_min_required_years(job: dict) -> float | None:
+    """Extract the minimum required years of experience from a job record, or None if not specified."""
+    exp_field = str(job.get("experience") or job.get("experience_required") or "").strip()
+    if exp_field:
+        m = _EXP_FIELD_YEARS_RE.search(exp_field)
+        if m:
+            try:
+                return float(m.group(1))
+            except ValueError:
+                pass
+
+    text_blob = " ".join(
+        [
+            str(job.get("summary") or ""),
+            str(job.get("original_content") or job.get("content") or ""),
+        ]
+    ).strip()
+    if text_blob:
+        matches: list[float] = []
+        for m in _EXP_TEXT_YEARS_RE.finditer(text_blob):
+            raw_num = m.group(1) or m.group(2)
+            if raw_num:
+                try:
+                    matches.append(float(raw_num))
+                except ValueError:
+                    pass
+        if matches:
+            return min(matches)
+    return None
+
+
+def job_matches_candidate_experience(job: dict, candidate_years: float | None) -> bool:
+    """Return True if candidate_years meets the job's minimum experience requirement (or if either is unspecified)."""
+    if candidate_years is None:
+        return True
+    min_req = extract_min_required_years(job)
+    if min_req is None:
+        return True
+    return float(candidate_years) >= min_req
+
+
 def filter_recruitment_post(post, search_context: dict | None = None):
-    """Apply recruitment-specific normalization, query-context filtering, and recruiter validation."""
+    """Apply recruitment-specific normalization, USA-only location filtering, and recruiter validation."""
     post["search_mode"] = MODE_RECRUITMENT
     normalize_employment_types(post)
 
@@ -309,10 +549,35 @@ def filter_recruitment_post(post, search_context: dict | None = None):
     else:
         post["relevance_status"] = "IRRELEVANT"
 
+    # Enforce USA-only location filtering on all recruitment jobs
+    if post.get("relevance_status") == "RELEVANT_JOB":
+        is_usa, usa_status, usa_reason = evaluate_usa_job_location(post)
+        post["usa_location_status"] = usa_status
+        if not is_usa:
+            post["qualification_status"] = "REJECTED_LOCATION"
+            post["qualification_reason"] = usa_reason
+            post["relevance_status"] = "REJECTED_LOCATION"
+            post["is_job_requirement"] = False
+            post["post_category"] = "IRRELEVANT"
+
+    # Enforce candidate experience validation when user experience is provided
+    if search_context and post.get("relevance_status") == "RELEVANT_JOB":
+        candidate_years = search_context.get("candidate_years")
+        if candidate_years is None:
+            candidate_years = search_context.get("user_experience_years")
+        if candidate_years is not None and not job_matches_candidate_experience(post, candidate_years):
+            post["qualification_status"] = "REJECTED_EXPERIENCE"
+            post["qualification_reason"] = (
+                f"Job requires more experience than candidate's {candidate_years} years."
+            )
+            post["relevance_status"] = "REJECTED_EXPERIENCE"
+            post["is_job_requirement"] = False
+            post["post_category"] = "IRRELEVANT"
+
     # Enforce strict location & skill/domain alignment when search_context is provided
     if search_context and post.get("relevance_status") == "RELEVANT_JOB":
         req_country = _requested_country(search_context)
-        if req_country:
+        if req_country and req_country != "usa":
             loc_parts = [
                 str(post.get("country") or ""),
                 " ".join(post.get("location") or []) if isinstance(post.get("location"), list) else str(post.get("location") or ""),
@@ -1094,7 +1359,12 @@ def run_filtering(search_mode: str | None = None, search_context: dict | None = 
         else:
             filter_recruitment_post(post, search_context=active_context)
 
-        if date_result == "KEEP":
+        if post_mode == MODE_RECRUITMENT:
+            # Recruitment jobs of any age (even 2+ years old) are accepted
+            if date_result == "REJECT":
+                post["date_status"] = "ANY_AGE_ELIGIBLE"
+            eligible_posts.append(post)
+        elif date_result == "KEEP":
             eligible_posts.append(post)
         elif date_result == "REVIEW":
             review_posts.append(post)

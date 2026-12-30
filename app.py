@@ -29,7 +29,7 @@ from modules.ai_manager import (
 )
 from modules.auth.auth_dependencies import get_auth_db, get_current_user, require_csrf
 from modules.database_manager import migrate_schema, record_user_search
-from modules.filtering import COUNTRY_ALIASES, _canonical_country, parse_linkedin_age
+from modules.filtering import COUNTRY_ALIASES, _canonical_country, is_usa_job, job_matches_candidate_experience, parse_linkedin_age
 from modules.services.activity_service import (
     filter_jobs_for_user,
     filter_leads_for_user,
@@ -48,6 +48,17 @@ DB = DATA / "recruitment.db"
 FRONTEND = ROOT / "frontend"
 
 app = FastAPI(title="Recruitment & B2B Intelligence API", version="2.0.0")
+
+
+@app.middleware("http")
+async def _no_cache_assets(request, call_next):
+    response = await call_next(request)
+    path = request.url.path or ""
+    if path.startswith("/assets/") or path in {"/", "/home", "/resume"}:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return response
+
+
 app.include_router(auth_router)
 app.include_router(workspace_router)
 app.include_router(email_router)
@@ -141,6 +152,21 @@ def work_mode_label(value: str | None) -> str | None:
     return mapping.get(upper, str(value).strip().title())
 
 
+def _resolve_linkedin_post_url(post_url: Any, activity_urn: Any = None) -> str | None:
+    """Return a validated LinkedIn post URL (never an /in/ or /company/ profile URL)."""
+    raw = str(post_url or "").strip()
+    if raw:
+        low = raw.lower()
+        if "/in/" not in low and "/company/" not in low and any(
+            tok in low for tok in ("/feed/update/", "/posts/", "/pulse/", "urn:li:")
+        ):
+            return raw
+    urn = str(activity_urn or "").strip()
+    if urn and urn.lower().startswith("urn:li:"):
+        return f"https://www.linkedin.com/feed/update/{urn}/"
+    return None
+
+
 def decode_job(row: dict[str, Any]) -> dict[str, Any]:
     list_keys = [
         "related_titles",
@@ -158,6 +184,7 @@ def decode_job(row: dict[str, Any]) -> dict[str, Any]:
 
     normalize_employment_fields(row)
     row["work_mode_label"] = work_mode_label(row.get("work_mode"))
+    row["post_url"] = _resolve_linkedin_post_url(row.get("post_url"), row.get("activity_urn"))
     row["age_days"] = parse_linkedin_age(row.get("date_text"))
     return row
 
@@ -292,6 +319,7 @@ def dashboard(current_user: dict[str, Any] = Depends(get_current_user)):
                 """
                 SELECT j.id, j.job_title, j.location, j.country, j.employment_type,
                        j.employment_arrangement, j.contract_type, j.work_mode,
+                       j.experience, j.summary,
                        j.company_name, j.confidence, j.created_at,
                        (SELECT COUNT(*) FROM job_recruiter_contacts x WHERE x.job_id=j.id) AS recruiter_count,
                        (SELECT r.recruiter_name FROM recruiters r
@@ -307,8 +335,20 @@ def dashboard(current_user: dict[str, Any] = Depends(get_current_user)):
                 """
             ).fetchall()
         ]
+        res_row = conn.execute(
+            "SELECT total_experience_years FROM user_resumes WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+        candidate_years = res_row["total_experience_years"] if res_row else None
+
         recent_jobs = filter_jobs_for_user(
-            conn, user_id, [decode_job(r) for r in recent_jobs_raw], include_processed=False
+            conn,
+            user_id,
+            [
+                j for j in (decode_job(r) for r in recent_jobs_raw)
+                if is_usa_job(j) and job_matches_candidate_experience(j, candidate_years)
+            ],
+            include_processed=False,
         )
 
         recent_leads_raw = [
@@ -505,6 +545,8 @@ def jobs(
     sort: str = "newest",
     limit: int = 200,
     include_processed: bool = False,
+    usa_only: bool = True,
+    current_search_only: bool = True,
     current_user: dict[str, Any] = Depends(get_current_user),
 ):
     sql = """
@@ -519,7 +561,13 @@ def jobs(
              (SELECT ps.date_text FROM post_sources ps
               WHERE ps.job_id=j.id ORDER BY ps.id DESC LIMIT 1) AS date_text,
              (SELECT ps.post_url FROM post_sources ps
-              WHERE ps.job_id=j.id ORDER BY ps.id DESC LIMIT 1) AS post_url,
+              WHERE ps.job_id=j.id AND ps.post_url IS NOT NULL AND TRIM(ps.post_url) != ''
+              ORDER BY ps.id DESC LIMIT 1) AS post_url,
+             (SELECT ps.activity_urn FROM post_sources ps
+              WHERE ps.job_id=j.id AND ps.activity_urn IS NOT NULL AND TRIM(ps.activity_urn) != ''
+              ORDER BY ps.id DESC LIMIT 1) AS activity_urn,
+             (SELECT ps.original_content FROM post_sources ps
+              WHERE ps.job_id=j.id ORDER BY ps.id DESC LIMIT 1) AS original_content,
              (SELECT ps.linkedin_author FROM post_sources ps
               WHERE ps.job_id=j.id ORDER BY ps.id DESC LIMIT 1) AS linkedin_author
       FROM job_requirements j
@@ -528,6 +576,44 @@ def jobs(
     sql += " ORDER BY j.id DESC"
     raw_items = rows(sql, [])
     items = [decode_job(r) for r in raw_items]
+    if usa_only:
+        items = [item for item in items if is_usa_job(item)]
+
+    with db_conn() as conn:
+        res_row = conn.execute(
+            "SELECT total_experience_years FROM user_resumes WHERE user_id = ?",
+            (current_user["user_id"],),
+        ).fetchone()
+        candidate_years = res_row["total_experience_years"] if res_row else None
+
+        latest_search = None
+        if current_search_only and not q.strip() and not location.strip():
+            row_ls = conn.execute(
+                """SELECT search_id, search_query, search_filters FROM user_searches
+                   WHERE user_id = ? AND search_mode = 'RECRUITMENT'
+                   ORDER BY search_id DESC LIMIT 1""",
+                (current_user["user_id"],),
+            ).fetchone()
+            if row_ls is not None:
+                filters_obj = safe_json(row_ls["search_filters"]) or {}
+                if not isinstance(filters_obj, dict) or filters_obj.get("run_linkedin", True) is not False:
+                    latest_search = row_ls
+
+    if latest_search is not None:
+        latest_sid = latest_search["search_id"]
+        s_country, s_spec, s_all = _parse_query_filters(latest_search["search_query"] or "", "")
+        if s_spec or s_all:
+            items = [
+                item for item in items
+                if item.get("search_id") == latest_sid or _job_matches_query(item, s_country, s_spec, s_all)
+            ]
+        else:
+            tagged = [item for item in items if item.get("search_id") == latest_sid]
+            if tagged:
+                items = tagged
+
+    if candidate_years is not None:
+        items = [item for item in items if job_matches_candidate_experience(item, candidate_years)]
 
     req_country, specific_terms, all_terms = _parse_query_filters(q, location)
     if req_country or all_terms:
@@ -599,9 +685,12 @@ def job_detail(job_id: int, current_user: dict[str, Any] = Depends(get_current_u
         ).fetchall()
 
     source_list = [dict(x) for x in sources]
+    for src in source_list:
+        src["post_url"] = _resolve_linkedin_post_url(src.get("post_url"), src.get("activity_urn"))
     if source_list:
         job["date_text"] = source_list[0].get("date_text")
-        job["post_url"] = source_list[0].get("post_url")
+        job["post_url"] = next((s.get("post_url") for s in source_list if s.get("post_url")), None)
+        job["activity_urn"] = next((s.get("activity_urn") for s in source_list if s.get("activity_urn")), None)
     decode_job(job)
 
     return {
@@ -933,6 +1022,17 @@ def run_pipeline(
             log(f"LinkedIn extraction finished. Extracted {posts_collected} posts.", "LinkedIn collection")
 
             log("Running LinkedIn Match Validator against original user query.", "Match validation")
+            if user_search_id is not None and analysis.get("candidate_years") is None:
+                with db_conn() as exp_conn:
+                    exp_row = exp_conn.execute(
+                        """SELECT r.total_experience_years
+                           FROM user_searches s
+                           JOIN user_resumes r ON r.user_id = s.user_id
+                           WHERE s.search_id = ?""",
+                        (user_search_id,),
+                    ).fetchone()
+                    if exp_row and exp_row["total_experience_years"] is not None:
+                        analysis["candidate_years"] = exp_row["total_experience_years"]
             use_llm_validator = os.getenv("RECRUITIQ_VALIDATOR_USE_LLM", "0").strip().lower() in {"1", "true", "yes"}
             with db_conn() as val_conn:
                 with val_conn:
@@ -965,6 +1065,16 @@ def run_pipeline(
                     mv = rev_post.get("match_validation") or {}
                     if mv.get("industry_match") and mv.get("location_match"):
                         valid_posts.append(rev_post)
+            elif search_mode == MODE_RECRUITMENT:
+                cand_yrs = analysis.get("candidate_years")
+                for rev_post in val_result.get("review_posts") or []:
+                    mv = rev_post.get("match_validation") or {}
+                    if (
+                        mv.get("industry_match")
+                        and mv.get("intent_match")
+                        and job_matches_candidate_experience(rev_post, cand_yrs)
+                    ):
+                        valid_posts.append(rev_post)
             if valid_posts:
                 log(
                     f"Gemini is classifying and structuring {len(valid_posts)} validated posts in {search_mode} mode.",
@@ -981,7 +1091,10 @@ def run_pipeline(
 
                 log("Importing filtered intelligence records into SQLite.", "Database import")
                 import_source = DEFAULT_FILTERED if DEFAULT_FILTERED.exists() else DEFAULT_INPUT
-                summary = import_records(import_source, DEFAULT_DB, search_mode=search_mode)
+                if user_search_id is not None:
+                    summary = import_records(import_source, DEFAULT_DB, search_mode=search_mode, search_id=user_search_id)
+                else:
+                    summary = import_records(import_source, DEFAULT_DB, search_mode=search_mode)
             else:
                 log("No posts passed match validation; skipping Gemini analysis to save API calls.", "AI analysis")
                 summary = {"message": "No posts passed match validation.", "jobs_inserted": 0, "business_leads_inserted": 0}

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import mimetypes
+import os
 import re
 import sqlite3
 import uuid
@@ -19,14 +21,25 @@ from modules.ai.reply_classifier import classify_reply
 from modules.auth.profile_manager import get_user_with_profile
 from modules.database_manager import clean_text, extract_email_list
 from modules.email.gmail_service import (
+    GmailAuthError,
+    GmailSMTPConnectionError,
+    GmailSendingLimitError,
     fetch_thread_messages,
+    get_mandatory_bcc_emails,
+    get_smtp_config,
+    is_smtp_configured,
     parse_gmail_message,
     refresh_access_token,
     send_gmail_message,
+    send_gmail_smtp,
 )
 from modules.email.token_crypto import decrypt_credentials, encrypt_credentials
 
+logger = logging.getLogger(__name__)
+
 _EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+_TEXT_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+_TEXT_PHONE_RE = re.compile(r"(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}")
 _SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._\-]+")
 ATTACHMENTS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "email_attachments"
 MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024  # 15 MB per file
@@ -41,6 +54,38 @@ def _first_valid_email(raw: Any) -> str | None:
     for item in extract_email_list(raw):
         if _is_valid_email(item):
             return item
+    if isinstance(raw, str):
+        for match in _TEXT_EMAIL_RE.findall(raw):
+            if _is_valid_email(match):
+                return match.lower()
+    return None
+
+
+def _first_phone(raw: Any, fallback_text: str | None = None) -> str | None:
+    if raw is not None:
+        if isinstance(raw, str) and raw.strip().startswith("["):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, list) and parsed:
+                    for item in parsed:
+                        s = clean_text(item)
+                        if s:
+                            return s
+            except json.JSONDecodeError:
+                pass
+        elif isinstance(raw, list):
+            for item in raw:
+                s = clean_text(item)
+                if s:
+                    return s
+        else:
+            s = clean_text(raw)
+            if s:
+                return s
+    if fallback_text:
+        m = _TEXT_PHONE_RE.search(fallback_text)
+        if m:
+            return m.group(0).strip()
     return None
 
 
@@ -56,8 +101,17 @@ def extract_opportunity_contact(
     if kind == "JOB":
         row = conn.execute(
             """SELECT a.activity_id, a.job_id, j.job_title, j.company_name, j.required_skills,
-                      j.location, j.country, j.employment_type, j.summary,
-                      r.recruiter_name, r.recruiter_company, r.recruiter_email
+                      j.location, j.country, j.employment_type, j.work_mode, j.contract_type,
+                      j.experience, j.rate_or_salary, j.job_responsibilities, j.eligibility_requirements,
+                      j.summary,
+                      r.recruiter_name, r.recruiter_company, r.recruiter_email, r.recruiter_phone,
+                      (SELECT ps.original_content FROM post_sources ps
+                       WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1) AS original_content,
+                      (SELECT ps.source_email_addresses FROM post_sources ps
+                       WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1) AS source_email_addresses,
+                      (SELECT ps.post_url FROM post_sources ps
+                       WHERE ps.job_id = j.id AND ps.post_url IS NOT NULL AND TRIM(ps.post_url) != ''
+                       ORDER BY ps.id DESC LIMIT 1) AS post_url
                FROM user_job_activity a
                JOIN job_requirements j ON j.id = a.job_id
                LEFT JOIN job_recruiter_contacts jrc ON jrc.job_id = j.id
@@ -68,7 +122,13 @@ def extract_opportunity_contact(
         ).fetchone()
         if not row:
             raise LookupError("Job activity not found")
-        email = _first_valid_email(row["recruiter_email"])
+        orig_content = row["original_content"] or ""
+        email = (
+            _first_valid_email(row["recruiter_email"])
+            or _first_valid_email(row["source_email_addresses"])
+            or _first_valid_email(orig_content)
+        )
+        phone = _first_phone(row["recruiter_phone"], orig_content)
         return {
             "activity_id": row["activity_id"],
             "job_id": row["job_id"],
@@ -77,14 +137,25 @@ def extract_opportunity_contact(
             "recipient_name": row["recruiter_name"],
             "contact_status": "READY" if email else "MISSING_EMAIL",
             "context": {
+                "job_id": row["job_id"],
                 "job_title": row["job_title"],
                 "company_name": row["company_name"] or row["recruiter_company"],
                 "recruiter_name": row["recruiter_name"],
+                "recruiter_email": email,
+                "recruiter_phone": phone,
                 "required_skills": row["required_skills"],
                 "location": row["location"],
                 "country": row["country"],
                 "employment_type": row["employment_type"],
+                "work_mode": row["work_mode"],
+                "contract_type": row["contract_type"],
+                "experience": row["experience"],
+                "rate_or_salary": row["rate_or_salary"],
+                "job_responsibilities": row["job_responsibilities"],
+                "eligibility_requirements": row["eligibility_requirements"],
                 "summary": row["summary"],
+                "original_content": row["original_content"],
+                "post_url": row["post_url"],
             },
         }
 
@@ -143,9 +214,39 @@ def generate_drafts(
     profile = get_user_with_profile(conn, user_id) or {}
     chosen_tone = tone or profile.get("preferred_tone") or "professional"
     kind = activity_type.strip().upper()
+    effective_email_type = (
+        "JOB_APPLICATION_OUTREACH"
+        if kind == "JOB" and email_type == "B2B_BUYER_OUTREACH"
+        else email_type
+    )
 
     created_drafts: list[dict[str, Any]] = []
     missing_email: list[dict[str, Any]] = []
+
+    resume_data = None
+    resume_storage_path = None
+    sender_work_email = None
+    mandatory_bcc = get_mandatory_bcc_emails() if kind == "JOB" else []
+
+    if kind == "JOB":
+        from modules.services.resume_service import get_user_resume
+
+        resume_data = get_user_resume(conn, user_id)
+        if resume_data:
+            raw_res_row = conn.execute(
+                "SELECT storage_path FROM user_resumes WHERE user_id = ?",
+                (user_id,),
+            ).fetchone()
+            if raw_res_row and raw_res_row["storage_path"]:
+                resume_storage_path = raw_res_row["storage_path"]
+        acct_row = conn.execute(
+            "SELECT email_address FROM user_email_accounts WHERE user_id = ? AND connection_status = 'CONNECTED' ORDER BY account_id DESC LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        if is_smtp_configured():
+            sender_work_email = os.environ.get("SMTP_EMAIL", "").strip()
+        elif acct_row:
+            sender_work_email = acct_row["email_address"]
 
     for act_id in activity_ids:
         info = extract_opportunity_contact(
@@ -162,19 +263,50 @@ def generate_drafts(
             )
             continue
 
-        generated = generate_personalized_email(
-            email_type=email_type,
-            tone=chosen_tone,
-            opportunity_context=info["context"],
-            user_profile=profile,
-        )
+        cand_json = resume_data.get("candidate_json") if resume_data else None
+        match_row_id = None
+        match_result = None
+        if kind == "JOB" and cand_json:
+            job_id = info["job_id"]
+            existing_match = conn.execute(
+                "SELECT * FROM candidate_job_matches WHERE user_id = ? AND job_id = ?",
+                (user_id, job_id),
+            ).fetchone()
+            if existing_match:
+                match_row_id = existing_match["match_id"]
+                match_result = dict(existing_match)
+                for jkey in ("matching_skills", "missing_mandatory_skills", "additional_relevant_skills", "skill_categories_json"):
+                    if isinstance(match_result.get(jkey), str):
+                        try:
+                            match_result[jkey] = json.loads(match_result[jkey])
+                        except ValueError:
+                            pass
+            else:
+                from modules.services.resume_service import evaluate_candidate_job_match
+
+                match_result = evaluate_candidate_job_match(cand_json, info["context"], use_ai=False)
+
+        gen_kwargs: dict[str, Any] = {
+            "email_type": effective_email_type,
+            "tone": chosen_tone,
+            "opportunity_context": info["context"],
+            "user_profile": profile,
+        }
+        if cand_json:
+            gen_kwargs["candidate_json"] = cand_json
+            gen_kwargs["match_result"] = match_result
+            if sender_work_email:
+                gen_kwargs["sender_work_email"] = sender_work_email
+
+        generated = generate_personalized_email(**gen_kwargs)
         job_act_id = act_id if kind == "JOB" else None
         lead_act_id = act_id if kind == "LEAD" else None
         cur = conn.execute(
             """INSERT INTO email_drafts
             (user_id, activity_type, job_activity_id, lead_activity_id,
-             recipient_email, recipient_name, email_type, subject, body, status, draft_stage)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', 'GENERATED')""",
+             recipient_email, recipient_name, email_type, subject, body, status, draft_stage,
+             resume_id, match_id, bcc_emails)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', 'GENERATED', ?, ?, ?)""",
             (
                 user_id,
                 kind,
@@ -182,12 +314,41 @@ def generate_drafts(
                 lead_act_id,
                 info["recipient_email"],
                 info["recipient_name"],
-                email_type,
+                effective_email_type,
                 generated["subject"],
                 generated["body"],
+                resume_data.get("resume_id") if resume_data else None,
+                match_row_id,
+                json.dumps(mandatory_bcc) if mandatory_bcc else None,
             ),
         )
         draft_id = int(cur.lastrowid)
+
+        # Auto-attach the candidate's uploaded resume for JOB drafts
+        if kind == "JOB" and resume_data and resume_storage_path:
+            rpath = Path(resume_storage_path)
+            if rpath.exists() and rpath.is_file():
+                attach_filename = resume_data.get("filename") or rpath.name
+                if rpath.suffix.lower() == ".pdf":
+                    cand_full = ((cand_json or {}).get("candidate") or {}).get("full_name") or resume_data.get("full_name") or ""
+                    clean_cand = _sanitize_filename(str(cand_full).strip().title().replace(" ", "_")) if cand_full else ""
+                    if clean_cand and clean_cand != "attachment":
+                        attach_filename = f"{clean_cand}_Resume.pdf"
+                    elif attach_filename.lower().endswith(".docx.pdf"):
+                        attach_filename = attach_filename[:-9] + ".pdf"
+                try:
+                    add_draft_attachment(
+                        conn,
+                        user_id=user_id,
+                        draft_id=draft_id,
+                        filename=attach_filename,
+                        content_type=resume_data.get("content_type"),
+                        data_bytes=rpath.read_bytes(),
+                        attachment_kind="FILE",
+                    )
+                except Exception:
+                    pass
+
         if kind == "JOB":
             conn.execute(
                 "UPDATE user_job_activity SET status = 'DRAFTED', updated_at = CURRENT_TIMESTAMP WHERE activity_id = ? AND user_id = ?",
@@ -372,6 +533,111 @@ def get_draft(conn: sqlite3.Connection, user_id: int, draft_id: int) -> dict[str
     return data
 
 
+def _resolve_draft_bcc(draft: dict[str, Any]) -> list[str]:
+    draft_bcc: list[str] = []
+    raw_draft_bcc = draft.get("bcc_emails")
+    if isinstance(raw_draft_bcc, str) and raw_draft_bcc.strip():
+        try:
+            parsed_bcc = json.loads(raw_draft_bcc)
+            if isinstance(parsed_bcc, list):
+                draft_bcc = [str(e).strip() for e in parsed_bcc if _is_valid_email(str(e))]
+        except ValueError:
+            pass
+    elif isinstance(raw_draft_bcc, list):
+        draft_bcc = [str(e).strip() for e in raw_draft_bcc if _is_valid_email(str(e))]
+
+    recipient = (draft.get("recipient_email") or "").strip().lower()
+    env_bcc = get_mandatory_bcc_emails() if draft.get("activity_type") == "JOB" else []
+    resolved_bcc: list[str] = []
+    seen_bcc: set[str] = set()
+    for addr in env_bcc + draft_bcc:
+        low = addr.lower()
+        if low != recipient and low not in seen_bcc:
+            seen_bcc.add(low)
+            resolved_bcc.append(addr)
+    return resolved_bcc
+
+
+def get_draft_preview(conn: sqlite3.Connection, user_id: int, draft_id: int) -> dict[str, Any]:
+    """Build a complete pre-send preview with validation status for user review and approval."""
+    draft = get_draft(conn, user_id, draft_id)
+    recipient = (draft.get("recipient_email") or "").strip()
+    bcc_emails = _resolve_draft_bcc(draft)
+    attachments = draft.get("attachments") or []
+    attachment_filenames = [str(a.get("filename") or "") for a in attachments if a.get("filename")]
+
+    # Verify attachment files exist on disk
+    disk_payloads = _load_draft_attachment_payloads(conn, user_id, draft_id)
+
+    candidate_info: dict[str, Any] = {}
+    original_job_description = ""
+    linkedin_job_url = ""
+    recruiter_name = (draft.get("recipient_name") or "").strip() or "Hiring Manager"
+
+    if draft.get("activity_type") == "JOB":
+        if draft.get("job_activity_id"):
+            try:
+                opp = extract_opportunity_contact(
+                    conn,
+                    user_id=user_id,
+                    activity_type="JOB",
+                    activity_id=int(draft["job_activity_id"]),
+                )
+                ctx = opp.get("context") or {}
+                original_job_description = str(ctx.get("original_content") or ctx.get("summary") or "").strip()
+                linkedin_job_url = str(ctx.get("post_url") or "").strip()
+                if ctx.get("recruiter_name"):
+                    recruiter_name = str(ctx["recruiter_name"]).strip()
+            except LookupError:
+                pass
+        from modules.services.resume_service import get_user_resume
+
+        res = get_user_resume(conn, user_id)
+        if res:
+            cj = res.get("candidate_json") or {}
+            cand = cj.get("candidate") or {}
+            candidate_info = {
+                "full_name": cand.get("full_name") or res.get("full_name"),
+                "email": cand.get("email") or res.get("email"),
+                "phone": cand.get("phone") or res.get("phone"),
+                "linkedin_url": cand.get("linkedin_url") or res.get("linkedin_url"),
+                "current_location": cand.get("current_location") or res.get("location"),
+                "relocation_preference": cand.get("relocation_preference") or res.get("relocation_preference"),
+                "work_authorization": cand.get("work_authorization") or res.get("work_authorization"),
+                "availability": cand.get("availability") or res.get("availability"),
+                "total_experience": cand.get("total_experience") or res.get("total_experience_years"),
+            }
+
+    validation_errors: list[str] = []
+    if not _is_valid_email(recipient):
+        validation_errors.append("Recruiter email address is missing or invalid.")
+    if draft.get("activity_type") == "JOB":
+        if len(bcc_emails) < 2:
+            validation_errors.append(
+                "Two mandatory BCC email addresses (BCC_EMAIL_1 and BCC_EMAIL_2) must be configured."
+            )
+        if not disk_payloads:
+            validation_errors.append("Candidate resume PDF attachment is missing or not found on disk.")
+
+    return {
+        "draft_id": draft["draft_id"],
+        "status": draft["status"],
+        "draft_stage": draft.get("draft_stage"),
+        "activity_type": draft.get("activity_type"),
+        "recruiter_name": recruiter_name,
+        "recruiter_email": recipient,
+        "bcc_emails": bcc_emails,
+        "subject": draft.get("subject") or "",
+        "body": draft.get("body") or "",
+        "candidate_info": candidate_info,
+        "original_job_description": original_job_description,
+        "linkedin_job_url": linkedin_job_url,
+        "attachment_filenames": attachment_filenames,
+        "validation_errors": validation_errors,
+        "ready_to_send": len(validation_errors) == 0,
+    }
+
+
 def update_draft(
     conn: sqlite3.Connection,
     *,
@@ -483,7 +749,22 @@ def list_user_email_accounts(conn: sqlite3.Connection, user_id: int) -> list[dic
         ORDER BY account_id DESC""",
         (user_id,),
     ).fetchall()
-    return [dict(r) for r in rows]
+    accounts = [dict(r) for r in rows]
+    if is_smtp_configured():
+        smtp_email = get_smtp_config()[0]
+        if not any((a.get("email_address") or "").strip().lower() == smtp_email.lower() and a.get("connection_status") == "CONNECTED" for a in accounts):
+            accounts.insert(
+                0,
+                {
+                    "account_id": 0,
+                    "user_id": user_id,
+                    "provider": "Gmail SMTP",
+                    "email_address": smtp_email,
+                    "connection_status": "CONNECTED",
+                    "is_smtp": True,
+                },
+            )
+    return accounts
 
 
 def disconnect_email_account(conn: sqlite3.Connection, user_id: int, account_id: int) -> bool:
@@ -550,11 +831,11 @@ def send_approved_draft(
     *,
     user_id: int,
     draft_id: int,
-    account_id: int,
+    account_id: int | None = None,
     idempotency_key: str | None = None,
     sender_fn: Callable[..., dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Send an explicitly approved draft once using idempotency protection."""
+    """Send an explicitly approved draft once using idempotency, BCC, attachment, and SMTP/Gmail validation."""
     draft = get_draft(conn, user_id, draft_id)
     if draft["status"] == "SENT":
         existing = conn.execute(
@@ -570,7 +851,36 @@ def send_approved_draft(
 
     recipient = (draft.get("recipient_email") or "").strip()
     if not _is_valid_email(recipient):
-        raise ValueError("Draft recipient_email is invalid.")
+        raise ValueError("Draft recipient_email is invalid or missing.")
+
+    is_job_submission = draft.get("activity_type") == "JOB"
+    resolved_bcc = _resolve_draft_bcc(draft)
+    if is_job_submission and len(resolved_bcc) < 2:
+        raise ValueError(
+            "Both mandatory BCC email addresses (BCC_EMAIL_1 and BCC_EMAIL_2) must be configured before sending."
+        )
+
+    attachment_payloads = _load_draft_attachment_payloads(conn, user_id, draft_id)
+    if is_job_submission and not attachment_payloads:
+        raise ValueError("Candidate resume attachment is missing or not found on disk. Cannot send email.")
+
+    # Duplicate email prevention for the same job & recruiter email
+    if is_job_submission and draft.get("job_activity_id"):
+        job_row = conn.execute(
+            "SELECT job_id FROM user_job_activity WHERE activity_id = ? AND user_id = ?",
+            (draft["job_activity_id"], user_id),
+        ).fetchone()
+        if job_row:
+            suppressed = conn.execute(
+                """SELECT 1 FROM email_suppression
+                WHERE user_id = ? AND job_id = ? AND LOWER(suppressed_email) = LOWER(?)
+                LIMIT 1""",
+                (user_id, job_row["job_id"], recipient),
+            ).fetchone()
+            if suppressed:
+                raise ValueError(
+                    f"Duplicate submission prevented: {recipient} has already been contacted for this job."
+                )
 
     idem_key = (idempotency_key or f"draft:{user_id}:{draft_id}").strip()
     prior_attempt = conn.execute(
@@ -584,12 +894,34 @@ def send_approved_draft(
         ).fetchone()
         return {"already_sent": True, "outreach": dict(existing) if existing else None}
 
-    account = conn.execute(
-        "SELECT * FROM user_email_accounts WHERE account_id = ? AND user_id = ?",
-        (account_id, user_id),
-    ).fetchone()
-    if not account or account["connection_status"] != "CONNECTED":
-        raise ValueError("Selected Gmail account is not connected.")
+    smtp_available = is_smtp_configured()
+    account = None
+    if account_id is not None and account_id > 0:
+        account = conn.execute(
+            "SELECT * FROM user_email_accounts WHERE account_id = ? AND user_id = ?",
+            (account_id, user_id),
+        ).fetchone()
+        if not account or account["connection_status"] != "CONNECTED":
+            if not smtp_available:
+                raise ValueError("Selected Gmail account is not connected.")
+            account = None
+
+    use_smtp = False
+    if sender_fn is None:
+        if account is None:
+            if not smtp_available:
+                raise ValueError("No connected Gmail account or Gmail SMTP configuration found.")
+            use_smtp = True
+        elif smtp_available:
+            smtp_email, _, _, _ = get_smtp_config()
+            if smtp_email.lower() == (account["email_address"] or "").strip().lower():
+                use_smtp = True
+
+    sender_email = (
+        get_smtp_config()[0]
+        if use_smtp
+        else (account["email_address"] if account else os.environ.get("SMTP_EMAIL", "").strip())
+    )
 
     conn.execute(
         """INSERT OR IGNORE INTO email_send_attempts (user_id, draft_id, idempotency_key, status)
@@ -606,37 +938,48 @@ def send_approved_draft(
         (user_id, draft_id),
     ).fetchone()
 
-    attachment_payloads = _load_draft_attachment_payloads(conn, user_id, draft_id)
     send_kwargs: dict[str, Any] = {
-        "sender_email": account["email_address"],
+        "sender_email": sender_email,
         "recipient_email": recipient,
         "subject": draft["subject"] or "",
         "body": draft["body"] or "",
     }
-    if followup_row and followup_row["provider_thread_id"]:
-        send_kwargs["thread_id"] = followup_row["provider_thread_id"]
+    if resolved_bcc:
+        send_kwargs["bcc_emails"] = resolved_bcc
     if attachment_payloads:
         send_kwargs["attachments"] = attachment_payloads
 
     try:
-        access_token = _resolve_access_token(conn, account)
-        dispatch = sender_fn or send_gmail_message
-        try:
-            send_result = dispatch(access_token=access_token, **send_kwargs)
-        except httpx.HTTPStatusError as http_exc:
-            if http_exc.response is not None and http_exc.response.status_code == 401:
-                refreshed_token = _refresh_account_token(conn, account)
-                send_result = dispatch(access_token=refreshed_token, **send_kwargs)
-            else:
-                raise
-    except Exception as exc:
+        if sender_fn is not None:
+            if followup_row and followup_row["provider_thread_id"]:
+                send_kwargs["thread_id"] = followup_row["provider_thread_id"]
+            access_token = _resolve_access_token(conn, account) if account else ""
+            send_result = sender_fn(access_token=access_token, **send_kwargs)
+        elif use_smtp:
+            send_result = send_gmail_smtp(**send_kwargs)
+        else:
+            if followup_row and followup_row["provider_thread_id"]:
+                send_kwargs["thread_id"] = followup_row["provider_thread_id"]
+            access_token = _resolve_access_token(conn, account)
+            try:
+                send_result = send_gmail_message(access_token=access_token, **send_kwargs)
+            except httpx.HTTPStatusError as http_exc:
+                if http_exc.response is not None and http_exc.response.status_code == 401:
+                    refreshed_token = _refresh_account_token(conn, account)
+                    send_result = send_gmail_message(access_token=refreshed_token, **send_kwargs)
+                else:
+                    raise
+    except (GmailSendingLimitError, GmailSMTPConnectionError, GmailAuthError, Exception) as exc:
         conn.execute(
             """UPDATE email_send_attempts
             SET status = 'FAILED', error_message = ?, updated_at = CURRENT_TIMESTAMP
             WHERE idempotency_key = ?""",
             (str(exc)[:500], idem_key),
         )
+        logger.error("Failed to send draft_id=%s to %s: %s", draft_id, recipient, exc)
         raise
+
+    logger.info("Successfully sent draft_id=%s to %s (BCC count=%d)", draft_id, recipient, len(resolved_bcc))
 
     msg_id = send_result.get("provider_message_id")
     thread_id = send_result.get("provider_thread_id")
@@ -650,9 +993,17 @@ def send_approved_draft(
     outreach_id = int(
         conn.execute(
             """INSERT INTO outreach_tracking
-            (user_id, draft_id, account_id, recipient_email, provider_message_id, provider_thread_id, delivery_status, reply_status)
-            VALUES (?, ?, ?, ?, ?, ?, 'SENT', 'NONE')""",
-            (user_id, draft_id, account_id, recipient, msg_id, thread_id),
+            (user_id, draft_id, account_id, recipient_email, bcc_emails, provider_message_id, provider_thread_id, delivery_status, reply_status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'SENT', 'NONE')""",
+            (
+                user_id,
+                draft_id,
+                account["account_id"] if account else None,
+                recipient,
+                json.dumps(resolved_bcc) if resolved_bcc else None,
+                msg_id,
+                thread_id,
+            ),
         ).lastrowid
     )
     conn.execute(

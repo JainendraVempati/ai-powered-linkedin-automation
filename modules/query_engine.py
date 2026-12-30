@@ -313,7 +313,20 @@ def enforce_recruitment_query_coverage(result: dict, user_query: str) -> dict:
 
     raw_queries = clean_string_list(result.get("search_queries"))
     if not raw_queries:
-        return result
+        # Build deterministic fallback queries from roles/skills/user_query + USA
+        roles = [str(r).strip() for r in (result.get("target_roles") or []) if str(r).strip()]
+        skills = [str(s).strip() for s in (result.get("required_skills") or []) if str(s).strip()]
+        base_q = " ".join((user_query or "").split()).strip()
+        fallback: list[str] = []
+        if base_q:
+            fallback.append(base_q)
+        for role in roles[:2]:
+            fallback.append(f"{role} hiring")
+        if skills and not roles:
+            fallback.append(f"{' '.join(skills[:3])} developer hiring")
+        raw_queries = clean_string_list(fallback)
+        if not raw_queries:
+            return result
 
     # Primary skill/role anchor tokens
     anchor_terms: list[str] = []
@@ -657,6 +670,8 @@ STRICT RULES:
 - Generate search queries for sufficiently specified requests.
 - Do not perform scraping in this module.
 
+- For RECRUITMENT searches, if the user does not specify a country or location, default location.country to "USA" and do NOT set needs_clarification=true for missing location.
+
 Return JSON only. No Markdown or explanations.
 """
 
@@ -668,6 +683,30 @@ Return JSON only. No Markdown or explanations.
 
         result = validate_result(result)
         result["original_query"] = user_query.strip()
+
+        def _apply_recruitment_usa_default(res_obj: dict) -> None:
+            if res_obj.get("search_mode") != "RECRUITMENT":
+                return
+            # Never restrict recruitment jobs by post age/time window
+            res_obj["search_time_window"] = None
+            loc = res_obj.get("location")
+            if not isinstance(loc, dict):
+                loc = {"country": None, "regions": [], "raw_text": None}
+                res_obj["location"] = loc
+            has_loc = bool(
+                (loc.get("country") or "").strip()
+                or (loc.get("raw_text") or "").strip()
+                or (loc.get("regions") or [])
+            )
+            if not has_loc:
+                loc["country"] = "USA"
+                loc["raw_text"] = "USA"
+            reason_low = (res_obj.get("clarification_reason") or "").lower()
+            if res_obj.get("needs_clarification") and ("location" in reason_low or "country" in reason_low):
+                res_obj["needs_clarification"] = False
+                res_obj["clarification_reason"] = None
+
+        _apply_recruitment_usa_default(result)
 
         # Repair missing queries automatically.
         if (
@@ -685,6 +724,7 @@ Return JSON only. No Markdown or explanations.
             )
 
             result = validate_result(result)
+            _apply_recruitment_usa_default(result)
 
         result = enforce_b2b_query_coverage(result, user_query)
         result = enforce_recruitment_query_coverage(result, user_query)

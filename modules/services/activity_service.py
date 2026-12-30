@@ -41,7 +41,20 @@ def _get_user_suppressed_emails(conn: sqlite3.Connection, user_id: int) -> set[s
         WHERE user_id = ? AND suppressed_email IS NOT NULL""",
         (user_id,),
     ).fetchall()
-    return {str(r["suppressed_email"]).strip().lower() for r in rows if str(r["suppressed_email"]).strip()}
+    emails = {str(r["suppressed_email"]).strip().lower() for r in rows if str(r["suppressed_email"]).strip()}
+
+    sent_outreach_rows = conn.execute(
+        """SELECT o.recipient_email
+        FROM outreach_tracking o
+        WHERE o.user_id = ? AND o.delivery_status = 'SENT' AND o.recipient_email IS NOT NULL""",
+        (user_id,),
+    ).fetchall()
+    emails.update(
+        str(r["recipient_email"]).strip().lower()
+        for r in sent_outreach_rows
+        if str(r["recipient_email"]).strip()
+    )
+    return emails
 
 
 def _parse_email_field(raw: Any) -> list[str]:
@@ -78,7 +91,24 @@ def get_user_suppressed_job_ids(conn: sqlite3.Connection, user_id: int) -> set[i
     ).fetchall()
     suppressed.update(int(r["job_id"]) for r in sent_rows)
 
-    # Also suppress any job_id sharing a suppressed recruiter email
+    # Suppress all jobs belonging to recruiters/persons to whom the user has already SENT an email
+    # (never triggered by DRAFTED/SELECTED/APPROVED—only SENT/REPLIED/FOLLOWUP/DISMISSED or email_suppression).
+    sent_only_job_ids = {int(r["job_id"]) for r in sent_rows} | {int(r["job_id"]) for r in rows}
+    if sent_only_job_ids:
+        placeholders = ",".join("?" for _ in sent_only_job_ids)
+        sent_rec_rows = conn.execute(
+            f"SELECT DISTINCT recruiter_id FROM job_recruiter_contacts WHERE job_id IN ({placeholders})",
+            tuple(sent_only_job_ids),
+        ).fetchall()
+        sent_rec_ids = [int(r["recruiter_id"]) for r in sent_rec_rows if r["recruiter_id"] is not None]
+        if sent_rec_ids:
+            r_ph = ",".join("?" for _ in sent_rec_ids)
+            other_jobs = conn.execute(
+                f"SELECT job_id FROM job_recruiter_contacts WHERE recruiter_id IN ({r_ph})",
+                tuple(sent_rec_ids),
+            ).fetchall()
+            suppressed.update(int(r["job_id"]) for r in other_jobs)
+
     suppressed_emails = _get_user_suppressed_emails(conn, user_id)
     if suppressed_emails:
         rec_rows = conn.execute(
@@ -90,7 +120,15 @@ def get_user_suppressed_job_ids(conn: sqlite3.Connection, user_id: int) -> set[i
             if any(em in suppressed_emails for em in _parse_email_field(rr["recruiter_email"])):
                 suppressed.add(int(rr["job_id"]))
 
-    # Also suppress any job_id sharing the exact same normalized post_url as an already-sent job
+        ps_email_rows = conn.execute(
+            """SELECT job_id, source_email_addresses
+            FROM post_sources
+            WHERE job_id IS NOT NULL AND source_email_addresses IS NOT NULL"""
+        ).fetchall()
+        for pr in ps_email_rows:
+            if any(em in suppressed_emails for em in _parse_email_field(pr["source_email_addresses"])):
+                suppressed.add(int(pr["job_id"]))
+
     if suppressed:
         placeholders = ",".join("?" for _ in suppressed)
         url_rows = conn.execute(

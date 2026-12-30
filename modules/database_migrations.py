@@ -680,6 +680,79 @@ def _migration_008_customized_resume_drafts(conn: sqlite3.Connection) -> None:
         )
 
 
+def _migration_009_candidate_matching_and_bcc(conn: sqlite3.Connection) -> None:
+    """Add candidate_job_matches table, candidate submission columns, and BCC tracking."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS candidate_job_matches (
+            match_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            resume_id INTEGER,
+            job_id INTEGER NOT NULL,
+            overall_score REAL NOT NULL DEFAULT 0.0,
+            suitability TEXT NOT NULL DEFAULT 'UNKNOWN',
+            matching_skills TEXT,
+            missing_mandatory_skills TEXT,
+            additional_relevant_skills TEXT,
+            relevant_experience TEXT,
+            experience_gaps TEXT,
+            skill_categories_json TEXT,
+            intro_summary TEXT,
+            match_rationale TEXT,
+            match_payload_json TEXT,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, job_id),
+            FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+            FOREIGN KEY (resume_id) REFERENCES user_resumes(resume_id) ON DELETE SET NULL,
+            FOREIGN KEY (job_id) REFERENCES job_requirements(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_candidate_job_matches_user
+            ON candidate_job_matches(user_id, overall_score DESC);
+        CREATE INDEX IF NOT EXISTS idx_candidate_job_matches_job
+            ON candidate_job_matches(job_id);
+        """
+    )
+
+    resume_cols = _table_columns(conn, "user_resumes")
+    for col, col_def in (
+        ("linkedin_url", "TEXT"),
+        ("relocation_preference", "TEXT"),
+        ("availability", "TEXT"),
+        ("current_employer", "TEXT"),
+        ("employer_email", "TEXT"),
+        ("employer_phone", "TEXT"),
+    ):
+        if col not in resume_cols:
+            conn.execute(f"ALTER TABLE user_resumes ADD COLUMN {col} {col_def}")
+
+    draft_cols = _table_columns(conn, "email_drafts")
+    for col, col_def in (
+        ("resume_id", "INTEGER"),
+        ("match_id", "INTEGER"),
+        ("bcc_emails", "TEXT"),
+    ):
+        if col not in draft_cols:
+            conn.execute(f"ALTER TABLE email_drafts ADD COLUMN {col} {col_def}")
+
+    outreach_cols = _table_columns(conn, "outreach_tracking")
+    if "bcc_emails" not in outreach_cols:
+        conn.execute("ALTER TABLE outreach_tracking ADD COLUMN bcc_emails TEXT")
+
+
+def _migration_010_search_scoping_on_jobs(conn: sqlite3.Connection) -> None:
+    """Associate job_requirements and post_sources with the user_searches search_id that produced them."""
+    job_cols = _table_columns(conn, "job_requirements")
+    if "search_id" not in job_cols:
+        conn.execute("ALTER TABLE job_requirements ADD COLUMN search_id INTEGER")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_job_requirements_search_id ON job_requirements(search_id)")
+
+    ps_cols = _table_columns(conn, "post_sources")
+    if "search_id" not in ps_cols:
+        conn.execute("ALTER TABLE post_sources ADD COLUMN search_id INTEGER")
+
+
 MIGRATIONS: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "shared_core_schema", _migration_001_shared_core_schema),
     (2, "multi_user_preparation", _migration_002_multi_user_tables),
@@ -689,12 +762,24 @@ MIGRATIONS: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = 
     (6, "email_draft_attachments", _migration_006_email_draft_attachments),
     (7, "user_resumes", _migration_007_user_resumes),
     (8, "customized_resume_drafts", _migration_008_customized_resume_drafts),
+    (9, "candidate_matching_and_bcc", _migration_009_candidate_matching_and_bcc),
+    (10, "search_scoping_on_jobs", _migration_010_search_scoping_on_jobs),
 )
 
 
 def apply_migrations(conn: sqlite3.Connection) -> list[int]:
     """Apply all unapplied versioned migrations in order and return applied versions."""
     conn.execute("PRAGMA foreign_keys = ON")
+    latest_version = MIGRATIONS[-1][0]
+    ver_row = conn.execute("PRAGMA user_version").fetchone()
+    current_version = int(ver_row[0]) if ver_row else 0
+    if current_version >= latest_version:
+        has_table = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name = 'schema_migrations'"
+        ).fetchone()
+        if has_table is not None:
+            return []
+
     conn.executescript(SCHEMA_MIGRATIONS_SQL)
 
     applied_rows = conn.execute("SELECT version FROM schema_migrations").fetchall()
@@ -711,5 +796,6 @@ def apply_migrations(conn: sqlite3.Connection) -> list[int]:
         )
         newly_applied.append(version)
 
-    conn.execute(f"PRAGMA user_version = {MIGRATIONS[-1][0]}")
+    if newly_applied or current_version != latest_version:
+        conn.execute(f"PRAGMA user_version = {latest_version}")
     return newly_applied

@@ -278,3 +278,60 @@ def test_b2b_buyers_home_decor_matches_broad_buyer_signals():
     assert boutique_post["match_status"] == MATCH_VALID
     assert boutique_post["industry_match"] is True
     assert boutique_post["intent_match"] is True
+
+
+def test_usa_only_experience_validation_and_email_fields():
+    from modules.ai.email_generator import generate_personalized_email
+
+    # 1. Non-USA post rejected when no location specified in query (USA-only default)
+    non_usa = validate_post_match(
+        {"content": "We are hiring a Python Developer for C2C contract in Toronto, Canada. Send resume."},
+        "Python Developer C2C",
+        search_mode="RECRUITMENT",
+    )
+    assert non_usa["match_status"] == MATCH_INVALID
+    assert non_usa["location_match"] is False
+
+    # 2. Any US state (e.g. Pennsylvania) accepted
+    pa_post = validate_post_match(
+        {"content": "We are hiring a Python Developer for C2C contract in Pittsburgh, Pennsylvania. Send resume."},
+        "Python Developer C2C",
+        search_mode="RECRUITMENT",
+    )
+    assert pa_post["match_status"] == MATCH_VALID
+    assert pa_post["location_match"] is True
+
+    # 3. Experience validation against user's experience
+    senior_post = {
+        "content": "Hiring Python Developer for C2C contract in Austin, Texas. Minimum 8+ years of experience required. Send resume.",
+    }
+    res_too_senior = validate_post_match(
+        senior_post,
+        "Python Developer C2C",
+        search_mode="RECRUITMENT",
+        search_context={"candidate_years": 4},
+    )
+    assert res_too_senior["match_status"] == MATCH_INVALID
+
+    res_exp_ok = validate_post_match(
+        senior_post,
+        "Python Developer C2C",
+        search_mode="RECRUITMENT",
+        search_context={"candidate_years": 9},
+    )
+    assert res_exp_ok["match_status"] == MATCH_VALID
+
+    # 4. Email drafting includes both job_title and post_url even without candidate_json
+    email = generate_personalized_email(
+        email_type="JOB_APPLICATION_OUTREACH",
+        tone="professional",
+        opportunity_context={
+            "job_title": "Senior Python Developer",
+            "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:1234567890/",
+            "recruiter_name": "Jane Doe",
+        },
+        user_profile={"full_name": "Alex Candidate", "company_name": "JP IT Staffing"},
+    )
+    assert "Senior Python Developer" in email["subject"] or "Senior Python Developer" in email["body"]
+    assert "Senior Python Developer" in email["body"]
+    assert "https://www.linkedin.com/feed/update/urn:li:activity:1234567890/" in email["body"]

@@ -26,8 +26,8 @@ def get_auth_db() -> Generator[sqlite3.Connection, None, None]:
     db_path = os.environ.get("RECRUITIQ_DB_PATH") or (str(app_db) if app_db else str(DEFAULT_DB))
     conn = open_connection(db_path)
     try:
-        apply_migrations(conn)
-        conn.commit()
+        if apply_migrations(conn):
+            conn.commit()
         yield conn
     finally:
         conn.close()

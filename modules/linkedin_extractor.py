@@ -78,15 +78,20 @@ def clean_queries(queries):
 # ============================================================
 
 def extract_activity_urn(value):
-    """Find an activity URN in a URL, attribute, or arbitrary text."""
+    """Find an activity/ugcPost/share URN in a URL, attribute, or arbitrary text."""
     if not value:
         return None
 
     decoded = unquote(str(value))
 
-    match = re.search(r"urn:li:activity:\d+", decoded, re.IGNORECASE)
+    match = re.search(r"urn:li:(?:activity|ugcPost|share):\d+", decoded, re.IGNORECASE)
     if match:
         return match.group(0)
+
+    slug_match = re.search(r"(?:activity|ugcPost)-(\d{15,22})\b", decoded, re.IGNORECASE)
+    if slug_match:
+        kind = "ugcPost" if "ugcpost" in slug_match.group(0).lower() else "activity"
+        return f"urn:li:{kind}:{slug_match.group(1)}"
 
     try:
         parsed = urlparse(decoded)
@@ -94,13 +99,18 @@ def extract_activity_urn(value):
 
         for values in params.values():
             for item in values:
+                unq = unquote(item)
                 match = re.search(
-                    r"urn:li:activity:\d+",
-                    unquote(item),
-                    re.IGNORECASE
+                    r"urn:li:(?:activity|ugcPost|share):\d+",
+                    unq,
+                    re.IGNORECASE,
                 )
                 if match:
                     return match.group(0)
+                slug_match = re.search(r"(?:activity|ugcPost)-(\d{15,22})\b", unq, re.IGNORECASE)
+                if slug_match:
+                    kind = "ugcPost" if "ugcpost" in slug_match.group(0).lower() else "activity"
+                    return f"urn:li:{kind}:{slug_match.group(1)}"
     except Exception:
         pass
 
@@ -111,6 +121,13 @@ def make_post_url(urn):
     if not urn:
         return None
     return f"https://www.linkedin.com/feed/update/{urn}/"
+
+
+def is_linkedin_post_url(url):
+    if not url:
+        return False
+    low = str(url).lower()
+    return any(tok in low for tok in ("/feed/update/", "/posts/", "/pulse/")) and "/in/" not in low
 
 
 def normalize_linkedin_url(url):
@@ -133,6 +150,13 @@ def normalize_linkedin_url(url):
         return None
 
     return f"https://www.linkedin.com{path}/"
+
+
+def normalize_post_url(url):
+    norm = normalize_linkedin_url(url)
+    if norm and is_linkedin_post_url(norm):
+        return norm
+    return None
 
 
 # ============================================================
@@ -304,28 +328,63 @@ async def extract_card_data(card):
         let postUrl = '';
 
         const possibleValues = [];
+        const urnRegex = /urn:li:(?:activity|ugcPost|share):\d+/i;
+        const slugUrnRegex = /(?:activity|ugcPost)-(\d{15,22})\b/i;
 
-        // Inspect links and common attributes on the card and
-        // its descendants. LinkedIn may store the URN outside href.
+        // Inspect links inside the card
         card.querySelectorAll('a[href]').forEach(a => {
             possibleValues.push(a.href || '');
             possibleValues.push(a.getAttribute('href') || '');
         });
 
-        const attributeNames = [
-            'data-urn',
-            'data-id',
-            'data-activity-urn',
-            'data-update-urn',
-            'data-entity-urn'
-        ];
+        // Inspect attributes on card, its descendants, and up to 4 single-post ancestor wrappers
+        const elementsToInspect = [card, ...Array.from(card.querySelectorAll('*'))];
+        let parent = card.parentElement;
+        for (let depth = 0; depth < 4 && parent; depth += 1) {
+            if (parent.querySelectorAll('[role="listitem"]').length > 1) {
+                break;
+            }
+            elementsToInspect.push(parent);
+            parent = parent.parentElement;
+        }
 
-        [card, ...Array.from(card.querySelectorAll('*'))].forEach(el => {
-            attributeNames.forEach(name => {
-                const value = el.getAttribute && el.getAttribute(name);
-                if (value) possibleValues.push(value);
-            });
+        elementsToInspect.forEach(el => {
+            if (!el || !el.attributes) return;
+            for (const attr of el.attributes) {
+                const name = (attr.name || '').toLowerCase();
+                const val = attr.value || '';
+                if (!val) continue;
+                if (
+                    name === 'data-urn' ||
+                    name === 'data-id' ||
+                    name === 'data-activity-urn' ||
+                    name === 'data-update-urn' ||
+                    name === 'data-entity-urn' ||
+                    name === 'data-chameleon-result-urn' ||
+                    name === 'componentkey' ||
+                    name === 'id' ||
+                    name.includes('urn') ||
+                    name.includes('tracking')
+                ) {
+                    possibleValues.push(val);
+                    // LinkedIn SDUI sometimes encodes tracking JSON in base64 or URI-encoded JSON
+                    if (val.length > 16 && !urnRegex.test(val) && /^[A-Za-z0-9+/=_-]+$/.test(val)) {
+                        try {
+                            const b64 = val.replace(/-/g, '+').replace(/_/g, '/');
+                            possibleValues.push(atob(b64));
+                        } catch (e) {}
+                    }
+                }
+            }
         });
+
+        // Also scan card HTML for embedded URN or post permalink
+        if (card.outerHTML) {
+            const htmlMatches = card.outerHTML.match(/urn:li:(?:activity|ugcPost|share):\d+/gi) || [];
+            possibleValues.push(...htmlMatches);
+            const urlMatches = card.outerHTML.match(/https?:\/\/(?:www\.)?linkedin\.com\/(?:feed\/update|posts)\/[^"'?\s<]+/gi) || [];
+            possibleValues.push(...urlMatches);
+        }
 
         for (const value of possibleValues) {
             const decoded = (() => {
@@ -333,35 +392,38 @@ async def extract_card_data(card):
                 catch (e) { return value; }
             })();
 
-            const match = decoded.match(/urn:li:activity:\d+/i);
+            const match = decoded.match(urnRegex);
             if (match) {
                 activityUrn = match[0];
                 break;
             }
+            const slugMatch = decoded.match(slugUrnRegex);
+            if (slugMatch) {
+                const kind = /ugcpost/i.test(slugMatch[0]) ? 'ugcPost' : 'activity';
+                activityUrn = `urn:li:${kind}:${slugMatch[1]}`;
+                break;
+            }
         }
 
-        // If no URN is found, look for a direct feed/update URL.
-        if (!activityUrn) {
-            for (const value of possibleValues) {
-                const decoded = (() => {
-                    try { return decodeURIComponent(value); }
-                    catch (e) { return value; }
-                })();
+        // Look for a direct feed/update or /posts/ URL (never /in/ profile URLs)
+        for (const value of possibleValues) {
+            const decoded = (() => {
+                try { return decodeURIComponent(value); }
+                catch (e) { return value; }
+            })();
 
-                const match = decoded.match(
-                    /https?:\/\/(?:www\.)?linkedin\.com\/feed\/update\/[^"'?\s]+/i
-                );
+            const match = decoded.match(
+                /https?:\/\/(?:www\.)?linkedin\.com\/(?:feed\/update|posts)\/[^"'?\s<]+/i
+            );
+            if (match) {
+                postUrl = match[0].split('?')[0];
+                break;
+            }
 
-                if (match) {
-                    postUrl = match[0].split('?')[0];
-                    break;
-                }
-
-                const relMatch = decoded.match(/(\/feed\/update\/[^"'?\s]+)/i);
-                if (relMatch) {
-                    postUrl = 'https://www.linkedin.com' + relMatch[1].split('?')[0];
-                    break;
-                }
+            const relMatch = decoded.match(/(\/(?:feed\/update|posts)\/[^"'?\s<]+)/i);
+            if (relMatch) {
+                postUrl = 'https://www.linkedin.com' + relMatch[1].split('?')[0];
+                break;
             }
         }
 
@@ -443,7 +505,7 @@ async def extract_card_data(card):
     if data.get("activity_urn"):
         data["post_url"] = make_post_url(data["activity_urn"])
     else:
-        data["post_url"] = normalize_linkedin_url(data.get("post_url"))
+        data["post_url"] = normalize_post_url(data.get("post_url"))
 
     data["emails"] = sorted({
         email.lower().strip()
@@ -456,6 +518,92 @@ async def extract_card_data(card):
     })
 
     return data
+
+
+async def resolve_post_url_fallback(page, card, content: str) -> tuple[str | None, str | None]:
+    """Fallback when card DOM lacks URN: search embedded <code>/<script> JSON or the card's '...' control menu."""
+    snippet = re.sub(r"\s+", " ", (content or "")).strip()[:50]
+    if len(snippet) >= 20:
+        try:
+            urn = await page.evaluate(
+                """(snippet) => {
+                    const urnRe = /urn:li:(?:activity|ugcPost|share):\\d+/gi;
+                    const blocks = document.querySelectorAll('code, script[type="application/json"], script:not([src])');
+                    for (const el of blocks) {
+                        const txt = el.textContent || '';
+                        const idx = txt.indexOf(snippet);
+                        if (idx !== -1) {
+                            const windowStart = Math.max(0, idx - 1500);
+                            const windowEnd = Math.min(txt.length, idx + 1500);
+                            const slice = txt.slice(windowStart, windowEnd);
+                            const matches = slice.match(urnRe);
+                            if (matches && matches.length) {
+                                return matches[matches.length - 1];
+                            }
+                        }
+                    }
+                    return null;
+                }""",
+                snippet,
+            )
+            if urn:
+                return urn, make_post_url(urn)
+        except Exception:
+            pass
+
+    # Last resort: click the card's '...' ("More" / "Open control menu") button and read "Copy link to post"
+    menu_selectors = [
+        'button[aria-label*="control menu" i]',
+        'button[aria-label*="More actions" i]',
+        'button[aria-label*="More options" i]',
+        'button[data-testid*="control-menu" i]',
+    ]
+    for sel in menu_selectors:
+        try:
+            btn = card.locator(sel).first
+            if await btn.count() > 0 and await btn.is_visible():
+                await btn.click(timeout=1500)
+                await page.wait_for_timeout(350)
+                copied = await page.evaluate(
+                    """async () => {
+                        const items = Array.from(document.querySelectorAll('[role="menuitem"], [role="menu"] button, [role="menu"] a, .artdeco-dropdown__content a, .artdeco-dropdown__content button'));
+                        for (const item of items) {
+                            const href = item.getAttribute('href') || item.href || '';
+                            if (/\\/(?:feed\\/update|posts)\\//i.test(href)) {
+                                return href;
+                            }
+                        }
+                        const copyBtn = items.find(el => /copy link to post/i.test(el.innerText || el.textContent || ''));
+                        if (copyBtn) {
+                            copyBtn.click();
+                            await new Promise(r => setTimeout(r, 200));
+                            try {
+                                return await navigator.clipboard.readText();
+                            } catch (e) {
+                                return null;
+                            }
+                        }
+                        return null;
+                    }"""
+                )
+                try:
+                    await page.keyboard.press("Escape")
+                except Exception:
+                    pass
+                if copied:
+                    urn = extract_activity_urn(copied)
+                    if urn:
+                        return urn, make_post_url(urn)
+                    norm = normalize_post_url(copied)
+                    if norm:
+                        return None, norm
+                break
+        except Exception:
+            try:
+                await page.keyboard.press("Escape")
+            except Exception:
+                pass
+    return None, None
 
 
 async def expand_post_content(card):
@@ -748,6 +896,13 @@ async def extract_from_search(page, query):
                     if not post.get("content"):
                         continue
 
+                    if not post.get("post_url"):
+                        fb_urn, fb_url = await resolve_post_url_fallback(page, card, post["content"])
+                        if fb_urn:
+                            post["activity_urn"] = fb_urn
+                        if fb_url:
+                            post["post_url"] = fb_url
+
                     post["search_query"] = query
                     post["source"] = "LinkedIn"
                     post["extracted_at"] = datetime.now().isoformat(
@@ -810,6 +965,10 @@ async def extract_posts(search_queries):
         if Path(CHROME_PATH).exists():
             launch_kwargs["executable_path"] = CHROME_PATH
         context = await playwright.chromium.launch_persistent_context(**launch_kwargs)
+        try:
+            await context.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://www.linkedin.com")
+        except Exception:
+            pass
 
         page = context.pages[0] if context.pages else await context.new_page()
 

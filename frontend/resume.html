@@ -247,8 +247,33 @@
       </div>
 
       <div id="parseErrorBox" class="resume-banner error" style="margin-top:12px" hidden></div>
+      <div id="missingFieldsBox" class="resume-banner warn" style="margin-top:12px" hidden></div>
 
       <div class="resume-grid" id="basicInfoGrid"></div>
+
+      <div id="candidateConfirmSection" style="margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fafbfe">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h4 style="margin:0;font:700 13.5px Manrope,sans-serif">Review &amp; Confirm Candidate Submission Details</h4>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Fill in missing mandatory fields or correct extracted values before matching and drafting emails.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="saveCandidateBtn">Save Candidate Details</button>
+        </div>
+        <div class="resume-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+          <div class="resume-kv"><label>Full Name *</label><input id="cand_full_name" type="text" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Email Address *</label><input id="cand_email" type="email" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Phone Number *</label><input id="cand_phone" type="text" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>LinkedIn URL *</label><input id="cand_linkedin_url" type="text" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Current Location *</label><input id="cand_current_location" type="text" placeholder="City, State" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Open to Relocate *</label><input id="cand_relocation_preference" type="text" placeholder="Yes / No / Preference" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Work Authorization *</label><input id="cand_work_authorization" type="text" placeholder="H1B / GC / USC / OPT" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Availability *</label><input id="cand_availability" type="text" placeholder="Immediate / 2 Weeks" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Total Experience (Years) *</label><input id="cand_total_experience" type="number" step="0.5" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Current Employer *</label><input id="cand_current_employer" type="text" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Employer Email *</label><input id="cand_employer_email" type="email" style="width:100%;margin-top:4px" /></div>
+          <div class="resume-kv"><label>Employer Phone *</label><input id="cand_employer_phone" type="text" style="width:100%;margin-top:4px" /></div>
+        </div>
+      </div>
 
       <div id="summarySection" style="margin-top:16px" hidden>
         <h4 style="margin:0 0 6px;font:700 13px Manrope,sans-serif">Professional Summary</h4>
@@ -294,6 +319,22 @@
       <div id="linksSection" style="margin-top:16px" hidden>
         <h4 style="margin:0 0 8px;font:700 13px Manrope,sans-serif">Links &amp; Profiles</h4>
         <div id="linksList" style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px"></div>
+      </div>
+
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted)">View Standard Candidate JSON</summary>
+        <div class="resume-raw" id="candidateJsonBox"></div>
+      </details>
+
+      <div id="jobMatchSection" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h4 style="margin:0;font:700 13.5px Manrope,sans-serif">USA Job Matching</h4>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Match this Candidate JSON against USA-only LinkedIn jobs in the database.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="matchJobsBtn">Match Candidate to USA Jobs</button>
+        </div>
+        <div id="jobMatchesList" style="margin-top:12px"></div>
       </div>
 
       <details style="margin-top:18px">
@@ -429,17 +470,50 @@
         errBox.hidden = true;
       }
 
+      const cj = r.candidate_json || {};
+      const cand = cj.candidate || {};
+      const meta = cj.metadata || {};
+      const missing = r.missing_fields || meta.missing_fields || [];
+      const verify = r.requires_verification || meta.requires_verification || [];
+      const missingBox = $("#missingFieldsBox");
+      if (missing.length || verify.length) {
+        missingBox.hidden = false;
+        const parts = [];
+        if (missing.length) parts.push(`Missing mandatory fields: ${missing.join(", ")}`);
+        if (verify.length) parts.push(`Requires verification: ${verify.join("; ")}`);
+        missingBox.textContent = parts.join(" | ");
+      } else {
+        missingBox.hidden = true;
+      }
+
+      $("#cand_full_name").value = cand.full_name ?? r.full_name ?? "";
+      $("#cand_email").value = cand.email ?? r.email ?? "";
+      $("#cand_phone").value = cand.phone ?? r.phone ?? "";
+      $("#cand_linkedin_url").value = cand.linkedin_url ?? r.linkedin_url ?? "";
+      $("#cand_current_location").value = cand.current_location ?? r.location ?? "";
+      $("#cand_relocation_preference").value = cand.relocation_preference ?? r.relocation_preference ?? "";
+      $("#cand_work_authorization").value = cand.work_authorization ?? r.work_authorization ?? "";
+      $("#cand_availability").value = cand.availability ?? r.availability ?? "";
+      $("#cand_total_experience").value = cand.total_experience ?? r.total_experience_years ?? "";
+      $("#cand_current_employer").value = cand.current_employer ?? r.current_employer ?? "";
+      $("#cand_employer_email").value = cand.employer_email ?? r.employer_email ?? "";
+      $("#cand_employer_phone").value = cand.employer_phone ?? r.employer_phone ?? "";
+
       const basics = [
-        ["Full Name", r.full_name],
-        ["Email", r.email],
-        ["Phone", r.phone],
-        ["Location", r.location],
-        ["Total Experience", r.total_experience_years != null ? `${r.total_experience_years} years` : null],
-        ["Work Authorization", r.work_authorization],
+        ["Full Name", cand.full_name ?? r.full_name],
+        ["Email", cand.email ?? r.email],
+        ["Phone", cand.phone ?? r.phone],
+        ["LinkedIn", cand.linkedin_url ?? r.linkedin_url],
+        ["Location", cand.current_location ?? r.location],
+        ["Total Experience", (cand.total_experience ?? r.total_experience_years) != null ? `${cand.total_experience ?? r.total_experience_years} years` : null],
+        ["Work Authorization", cand.work_authorization ?? r.work_authorization],
+        ["Current Employer", cand.current_employer ?? r.current_employer],
       ];
       $("#basicInfoGrid").innerHTML = basics
-        .map(([label, val]) => `<div class="resume-kv"><label>${esc(label)}</label><div>${esc(val || "Not extracted yet")}</div></div>`)
+        .map(([label, val]) => `<div class="resume-kv"><label>${esc(label)}</label><div>${esc(val || "Requires verification")}</div></div>`)
         .join("");
+
+      $("#candidateJsonBox").textContent = JSON.stringify(cj, null, 2);
 
       const toggleSection = (id, show) => { $(id).hidden = !show; };
 
@@ -598,6 +672,75 @@
         }
       } catch (e) {
         setStatus("error", e.message || "Could not re-parse resume.");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $("#saveCandidateBtn").onclick = async () => {
+      const btn = $("#saveCandidateBtn");
+      btn.disabled = true;
+      try {
+        const payload = {
+          full_name: $("#cand_full_name").value.trim() || null,
+          email: $("#cand_email").value.trim() || null,
+          phone: $("#cand_phone").value.trim() || null,
+          linkedin_url: $("#cand_linkedin_url").value.trim() || null,
+          current_location: $("#cand_current_location").value.trim() || null,
+          relocation_preference: $("#cand_relocation_preference").value.trim() || null,
+          work_authorization: $("#cand_work_authorization").value.trim() || null,
+          availability: $("#cand_availability").value.trim() || null,
+          total_experience: $("#cand_total_experience").value.trim() || null,
+          current_employer: $("#cand_current_employer").value.trim() || null,
+          employer_email: $("#cand_employer_email").value.trim() || null,
+          employer_phone: $("#cand_employer_phone").value.trim() || null,
+        };
+        const res = await api("/api/resume/candidate-details", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        renderResume(res);
+        toast("✓ Candidate submission details saved!");
+      } catch (e) {
+        toast(e.message || "Could not save candidate details.");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function renderMatches(matches) {
+      const el = $("#jobMatchesList");
+      if (!matches || !matches.length) {
+        el.innerHTML = `<p style="font-size:12.5px;color:var(--muted)">No USA-eligible job matches found yet.</p>`;
+        return;
+      }
+      el.innerHTML = matches.map((m) => `
+        <div class="resume-item-card" style="margin-bottom:10px">
+          <b>${esc(m.job_title || "Job")} ${m.company_name ? `· ${esc(m.company_name)}` : ""} — ${esc(m.overall_score)}% (${esc(m.suitability)})</b>
+          <small>${esc(m.relevant_experience || "")}</small>
+          <div style="margin-top:6px;font-size:12.5px"><b>Matching Skills:</b> ${esc((m.matching_skills || []).join(", ") || "None")}</div>
+          <div style="margin-top:4px;font-size:12.5px;color:#b45309"><b>Missing Mandatory Skills:</b> ${esc((m.missing_mandatory_skills || []).join(", ") || "None")}</div>
+        </div>
+      `).join("");
+    }
+
+    $("#matchJobsBtn").onclick = async () => {
+      const btn = $("#matchJobsBtn");
+      btn.disabled = true;
+      setStatus("continuing", "Matching Candidate JSON against USA LinkedIn jobs…");
+      try {
+        const res = await api("/api/resume/match-jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ use_ai: true }),
+        });
+        renderMatches(res.matches || []);
+        setStatus("completed", `Matched ${res.matched_count || 0} USA jobs (${res.rejected_non_usa_count || 0} non-USA rejected).`);
+        toast(`✓ Matched ${res.matched_count || 0} USA jobs!`);
+      } catch (e) {
+        setStatus("error", e.message || "Job matching failed.");
+        toast(e.message || "Job matching failed.");
       } finally {
         btn.disabled = false;
       }

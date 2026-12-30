@@ -1,236 +1,197 @@
 [
   {
-    "author": "Farnoud Nazari •",
-    "profile_url": "https://www.linkedin.com/in/farnoud-nazari/",
-    "group_name": "",
-    "date": "5d •",
-    "content": "Working with showroom partners and construction-project customers taught me that export sales continues well beyond the quotation. Product selection, commercial terms, documentation and delivery coordination all need to fit together. A competitive price alone cannot resolve unclear specifications or an unrealistic delivery commitment. My experience with Turkish-made sanitaryware in the Iranian market has involved both customer-facing sales and order coordination. Understanding the product and following through on the details have been equally important. What creates the most friction in your export orders: specifications, documentation or delivery coordination? #ExportSales #InternationalTrade #Sanitaryware",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [],
-    "search_query": "Decision-makers in home decor import and export businesses",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:14:54",
-    "match_validation": {
-      "match_status": "INVALID",
-      "match_score": 30,
-      "industry_match": false,
-      "location_match": true,
-      "intent_match": true,
-      "role_match": true,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
-      "matched_evidence": [
-        "showroom",
-        "product"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "INVALID",
-    "match_score": 30
-  },
-  {
     "author": "",
     "profile_url": null,
-    "group_name": "",
-    "date": "3d •",
-    "content": "Since 1 October 2023, a company hired only to handle import formalities can no longer act as importer of record in Japan when the goods are not imported under a sale. Japan Customs requires the import declarant for such goods to be the party with the right to dispose of them once they are in Japan. Who can be your importer of record depends on how you sell. Route 1, selling to a Japanese distributor or buyer: we buy the goods, so title passes to us, and import them in our own name as importer of record. We pay duty and import consumption tax, then sell to the buyer you nominate. We hold the notifications, labels and inspection records, so you can sell in Japan without a Japan company. Route 2, selling on your own Amazon Japan account (FBA): your brand is the importer. Neither Amazon nor its fulfilment centres can act as your importer of record or Customs Procedure Agent. A brand with no address in Japan appoints a Customs Procedure Agent (ACP) and notifies Japan Customs; the notification takes about two weeks. We register as that agent and check your documents and labels before goods ship. On Route 1 we cover four categories: general goods, apparel and household goods, electrical appliances under Japan's PSE rules, and imported food. On Route 2, for PSE and food we first confirm with the authority which party files the notifications. Terra Vista is a cross-border advisory group headquartered in Japan. Tell us your product category and how you sell in Japan, and we send back an importer-of-record options sheet in 3 business days. https://lnkd.in/dFuvBNF4 #ImporterOfRecord #JapanImport #AmazonJapan",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [],
-    "search_query": "Decision-makers in home decor import and export businesses",
+    "group_name": "C2C and W2 positions/ Direct clients/ Implementation Partners/All Over USA",
+    "date": "2w •",
+    "content": "🚀 We're Hiring: Data Scientist / Analyst – Oncology Data Product SME 📍 Location: Remote (USA) We are looking for an experienced Healthcare Data Scientist / Analyst with strong SQL skills and hands-on healthcare data experience. Oncology data expertise is highly preferred. Key Responsibilities & Skills: Advanced SQL: complex joins, CTEs, window functions, data manipulation and analysis. Healthcare data: EHR, Epic (Clarity/Caboodle), Cerner, medical and pharmacy claims. Clinical coding: ICD-10, CPT, HCPCS, NDC, RxNorm, LOINC and SNOMED CT. Oncology data: ICD-O-3, AJCC TNM staging, SEER, cancer registries, biomarkers and treatment regimens. Patient cohort development, outcomes analysis and time-to-event analysis (OS/PFS, Kaplan-Meier). Python (Pandas) or R for data cleaning and analysis. Power BI / Tableau dashboards and reporting. HIPAA compliance, PHI handling, data quality and governance. Strong communication, documentation and stakeholder collaboration. Preferred Qualifications: 5+ years of healthcare analytics experience, ideally including oncology. Experience with Flatiron Health, Epic Beacon, cancer registries or oncology real-world data. Knowledge of OMOP CDM, HL7 FHIR, mCODE, SAS/R, HEOR or clinical research. Epic, CTR/ODS, Power BI or Tableau certifications are a plus. Minimum Experience: 3+ years in data analysis, including at least 2 years working with healthcare data. 📩 Interested candidates: Please share your updated resume to Mail:shylu@equitasitinc.com #Hiring #DataScientist #DataAnalyst #OncologyData #HealthcareAnalytics #SQL #Epic #HealthcareIT #ClinicalData #McKesson #RemoteJobs #C2C",
+    "activity_urn": "urn:li:activity:7536510507353280512",
+    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7536510507353280512/",
+    "emails": [
+      "shylu@equitasitinc.com"
+    ],
+    "search_query": "Hiring Data Analyst USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:14:54",
+    "extracted_at": "2026-12-30T13:03:23",
     "match_validation": {
       "match_status": "INVALID",
-      "match_score": 30,
-      "industry_match": false,
+      "match_score": 35,
+      "industry_match": true,
       "location_match": true,
       "intent_match": true,
-      "role_match": true,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
       "matched_evidence": [
-        "buyer",
-        "importer",
-        "distributor"
+        "data",
+        "hiring",
+        "looking for",
+        "c2c",
+        "USA"
       ],
       "validator_engine": "DETERMINISTIC"
     },
     "match_status": "INVALID",
-    "match_score": 30
+    "match_score": 35
   },
   {
-    "author": "Giorgi Kurtsikidze •",
-    "profile_url": "https://www.linkedin.com/in/giorgikur/",
+    "author": "Shylaja Sadanandam •",
+    "profile_url": "https://www.linkedin.com/in/shylaja-sadanandam-8b695125b/",
     "group_name": "",
-    "date": "1w •",
-    "content": "An import licence in the distributor's name can decide who controls the next shipment. If the local distributor is the importer of record, it may be the only party able to clear your devices through customs. When the partnership ends, stock can sit at the port, and your next partner may have to start the import paperwork again. Before the first shipment, three points are worth agreeing: → In whose name are the importer registration and any import licence held, and can they be used by you or a successor distributor? → Who keeps copies of the customs declarations, import permits and clearance records for each shipment? → If the distributor changes, how are goods in transit or held at customs released, and who pays the storage and demurrage? If the import route is informal, leaving a distributor can mean losing access to the market you built. #MedTech #MedicalDevices #InternationalExpansion",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [],
-    "search_query": "Decision-makers in home decor import and export businesses",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:14:55",
-    "match_validation": {
-      "match_status": "INVALID",
-      "match_score": 30,
-      "industry_match": false,
-      "location_match": true,
-      "intent_match": true,
-      "role_match": true,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
-      "matched_evidence": [
-        "importer",
-        "distributor"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "INVALID",
-    "match_score": 30
-  },
-  {
-    "author": "Daniel Tetteh •",
-    "profile_url": "https://www.linkedin.com/in/danieltettehedem/",
-    "group_name": "",
-    "date": "1w •",
-    "content": "International wholesale buyers don’t reject African luxury footwear because of poor craftsmanship rather they reject it because the branding screams \"local side hustle.\" Last year, a talented footwear founder in Lagos sent her line sheet to three international boutique buyers. She had superior leather, sharper silhouettes, and better heel balance than half the labels on their shelves. She didn't get a single wholesale order. Why? Because when wholesale buyers review 50 new lines in a week, they don’t inspect stitching first instead they evaluate retail readiness. Her heels had no branded hangtags, inconsistent variant labeling, and a disconnected logo that looked like an afterthought. To a B2B distributor, weak brand architecture means high risk and slow sell-through. When we built the B2B and wholesale presentation system for Chioma Luxe, we made sure no international buyer could ever mistake them for an amateur operation: ✅Multi-SKU Variant Architecture: Displaying seasonal heel variations within a disciplined, gallery-grade grid proves to distributors that the brand can scale across collections without losing visual cohesion. ✅Bespoke Hangtags & Hardware Seal: Attaching structured, foil-stamped logo tags directly to every pair signal factory-floor precision and protects brand authenticity on third-party retail racks. In wholesale fashion, your visual system is your silent sales rep. It either convinces a buyer you are a global luxury staple or gets your line sheet deleted in five seconds. B2B Founders & Creative Directors: What is the #1 visual red flag that makes you instantly doubt a brand's credibility before you ever look at their pricing? Drop your answer below for I’m replying to every comment. Visit my profile to inspect our recent brand systems and wholesale-ready frameworks or DM \"SYSTEMS\" if you’re ready to position your brand for international distribution. #mcdanielsgraphyxdesign #logodesigner #brandidentity #designsystems #brandpsychology",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [],
-    "search_query": "Decision-makers in home decor import and export businesses",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:14:55",
-    "match_validation": {
-      "match_status": "INVALID",
-      "match_score": 30,
-      "industry_match": false,
-      "location_match": true,
-      "intent_match": true,
-      "role_match": true,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
-      "matched_evidence": [
-        "buyer",
-        "buyers",
-        "wholesale"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "INVALID",
-    "match_score": 30
-  },
-  {
-    "author": "Francisco Schiariti •",
-    "profile_url": "https://www.linkedin.com/in/francisco-schiariti-1183a66/",
-    "group_name": "",
-    "date": "3d •",
-    "content": "Who owns the paperwork when your ingredient container lands? 🤔 An imported lot clears customs on documents: the right tariff code, the country of origin, the supplier details and the FDA prior notice all have to line up. One mismatch and the container waits at the port while your production plan waits with it. At Source86 that part is on us: ✅ We are the importer, so customs compliance is handled by our own team 📄 Every batch matches the brief down to the COA 🚢 We own the inventory and hold it in our East and West Coast US warehouses ⏱️ 98% on time delivery, and we are working on the last 2% You place the PO and pull what you need, without managing the entry yourself. What part of importing ingredients takes the most of your team's time today? #Importing #SupplyChain #BulkIngredients #FoodSafety #Source86",
-    "activity_urn": null,
-    "post_url": null,
-    "emails": [],
-    "search_query": "Decision-makers in home decor import and export businesses",
-    "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:14:56",
-    "match_validation": {
-      "match_status": "INVALID",
-      "match_score": 30,
-      "industry_match": false,
-      "location_match": true,
-      "intent_match": true,
-      "role_match": true,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
-      "matched_evidence": [
-        "importer",
-        "supplier",
-        "container"
-      ],
-      "validator_engine": "DETERMINISTIC"
-    },
-    "match_status": "INVALID",
-    "match_score": 30
-  },
-  {
-    "author": "Rahul Sharma •",
-    "profile_url": "https://www.linkedin.com/in/rahul-sharma-454890225/",
-    "group_name": "",
-    "date": "4d •",
-    "content": "Getting international buyers is one challenge. Handling their inquiries professionally is what wins business. Many new exporters make the mistake of quoting prices before understanding the buyer's actual requirements. But successful international trade requires more than sending quotations. Here are 3 important practices every merchant exporter should follow: 1. Build trust before selling. Start with relevant product catalogues, genuine photographs and clear specifications. Don't push for payment in your first email. 2. Verify before quoting. Confirm product dimensions, material grade, packaging, MOQ and production lead time with your manufacturer. 3. Plan the shipment before committing. Calculate container utilization, understand FOB/CIF terms, verify freight costs and ensure export documentation is ready. Remember: A professional exporter doesn't just sell products. They provide confidence in the entire supply chain. What is your biggest challenge right now? Comment BUYER if you struggle with international buyer outreach. Comment SHIPMENT if you need help understanding FOB/CIF quotations and container planning. Save this post for your next export inquiry. Rahul Sharma Founder, Perumala Overseas Global Reach. Authentic Quality. 🌐 www.perumalaoverseas.com ✉ connect@perumalaoverseas.com #MerchantExporter #ExportImport #InternationalTrade #ExportFromIndia #GlobalSourcing #BuyerOutreach #FOB #CIF #ExportDocumentation #ContainerLoading #ShippingAndLogistics #SupplyChainManagement #IndianExporter",
+    "date": "2w •",
+    "content": "🚀 We're Hiring: Data Scientist / Analyst – Oncology Data Product SME 📍 Location: Remote (USA) We are looking for an experienced Healthcare Data Scientist / Analyst with strong SQL skills and hands-on healthcare data experience. Oncology data expertise is highly preferred. Key Responsibilities & Skills: Advanced SQL: complex joins, CTEs, window functions, data manipulation and analysis. Healthcare data: EHR, Epic (Clarity/Caboodle), Cerner, medical and pharmacy claims. Clinical coding: ICD-10, CPT, HCPCS, NDC, RxNorm, LOINC and SNOMED CT. Oncology data: ICD-O-3, AJCC TNM staging, SEER, cancer registries, biomarkers and treatment regimens. Patient cohort development, outcomes analysis and time-to-event analysis (OS/PFS, Kaplan-Meier). Python (Pandas) or R for data cleaning and analysis. Power BI / Tableau dashboards and reporting. HIPAA compliance, PHI handling, data quality and governance. Strong communication, documentation and stakeholder collaboration. Preferred Qualifications: 5+ years of healthcare analytics experience, ideally including oncology. Experience with Flatiron Health, Epic Beacon, cancer registries or oncology real-world data. Knowledge of OMOP CDM, HL7 FHIR, mCODE, SAS/R, HEOR or clinical research. Epic, CTR/ODS, Power BI or Tableau certifications are a plus. Minimum Experience: 3+ years in data analysis, including at least 2 years working with healthcare data. 📩 Interested candidates: Please share your updated resume to Mail:shylu@equitasitinc.com #Hiring #DataScientist #DataAnalyst #OncologyData #HealthcareAnalytics #SQL #Epic #HealthcareIT #ClinicalData #McKesson #RemoteJobs #C2C",
     "activity_urn": null,
     "post_url": null,
     "emails": [
-      "connect@perumalaoverseas.com"
+      "shylu@equitasitinc.com"
     ],
-    "search_query": "Decision-makers in home decor import and export businesses",
+    "search_query": "Hiring Data Analyst USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:14:56",
+    "extracted_at": "2026-12-30T13:03:28",
     "match_validation": {
       "match_status": "INVALID",
-      "match_score": 30,
-      "industry_match": false,
+      "match_score": 35,
+      "industry_match": true,
       "location_match": true,
       "intent_match": true,
-      "role_match": true,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
       "matched_evidence": [
-        "buyer",
-        "buyers",
-        "exporter"
+        "data",
+        "hiring",
+        "looking for",
+        "c2c",
+        "USA"
       ],
       "validator_engine": "DETERMINISTIC"
     },
     "match_status": "INVALID",
-    "match_score": 30
+    "match_score": 35
   },
   {
-    "author": "",
-    "profile_url": null,
+    "author": "Boini Jaya Prakash •",
+    "profile_url": "https://www.linkedin.com/in/boini-jaya-prakash-42b71148/",
     "group_name": "",
-    "date": "1w •",
-    "content": "Five steps of an export order: photos and dimensions, written quote, drawings, production in Istanbul, installation by your local team. Read more: https://lnkd.in/dzGUT647 Albert Genau systems. SkyArt Group, authorised manufacturing dealer, Istanbul. #Dubai #Pergola #OutdoorLiving",
+    "date": "2w •",
+    "content": "📢 Hiring: Data Analyst – Power BI / Reporting Location: Kansas City, USA (onsite) Experience: 8+ Years Overall Relevant Experience: 5+ Years in BI / Reporting Work Shift: US Central Time 🔹 Mandatory Technical Skills Strong SQL skills for querying, analysis and data validation. Hands-on Power BI development. Power BI – DAX, Data Modeling, Reports & Dashboards. Data Analysis and Validation. Reporting Requirements Gathering. Data Reconciliation. Strong Microsoft Excel skills. 🔹 Good-to-Have Skills InEight or Construction / EPC Project Controls Data. Microsoft Fabric. REST APIs. Python. Azure Data Services. 🔹 Key Responsibilities Inventory existing InEight-based reports, data sources, business rules and users. Gather and document reporting requirements, KPIs and metric definitions. Analyze InEight data, including cost, schedule, contract and progress. Validate and reconcile data between legacy reports and the new platform. Develop Power BI reports and dashboards using agreed semantic models. Write SQL queries for analysis, testing and data validation. Support UAT, cutover and user training. Maintain report catalogues, data dictionaries and business rules. Identify data quality issues and coordinate with architects and engineers for resolution. 🔹 Required Experience 8+ years of experience in Data Analysis / Business Intelligence. 5+ years of hands-on Power BI development. Strong SQL and Power BI expertise. Experience in requirements gathering, data validation, reconciliation and reporting. Excellent communication skills and attention to detail. 📩 Interested candidates: Please share your updated resume at aaron@narveetech.com & aaron@singularanalysts.com #Hiring #DataAnalyst #PowerBI #SQL #DAX #BusinessIntelligence #DataAnalytics #DataReporting #DataVisualization #DataModeling #MicrosoftExcel #MicrosoftFabric #Azure #DataValidation #DataReconciliation #EPC #ConstructionTechnology #USITStaffing #C2C #KansasCityJobs #OnsiteJobs",
     "activity_urn": null,
     "post_url": null,
-    "emails": [],
-    "search_query": "Home decor suppliers with international distribution capabilities",
+    "emails": [
+      "aaron@narveetech.com",
+      "aaron@singularanalysts.com"
+    ],
+    "search_query": "Hiring Data Analyst USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:15:54",
+    "extracted_at": "2026-12-30T13:03:32",
     "match_validation": {
       "match_status": "INVALID",
-      "match_score": 30,
-      "industry_match": false,
+      "match_score": 35,
+      "industry_match": true,
       "location_match": true,
       "intent_match": true,
-      "role_match": true,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
       "matched_evidence": [
-        "dealer"
+        "data",
+        "hiring",
+        "c2c",
+        "analyst",
+        "USA"
       ],
       "validator_engine": "DETERMINISTIC"
     },
     "match_status": "INVALID",
-    "match_score": 30
+    "match_score": 35
   },
   {
-    "author": "Jarosław Uczkiewicz •",
-    "profile_url": "https://www.linkedin.com/in/jarosław-uczkiewicz/",
+    "author": "Anjali S •",
+    "profile_url": "https://www.linkedin.com/in/anjali-s-655995389/",
     "group_name": "",
-    "date": "1w •",
-    "content": "Working for a global company like Modern Expo OOH Solutions gives me an interesting perspective – it constantly encourages me to look at the map and observe how quickly markets evolve and how different countries adopt new logistics solutions. A great example is Lithuania, where, thanks to our partnership with SmartPosti, MODERN lockers in the outdoor version have recently been launched. Why is the outdoor aspect worth highlighting? SmartPosti, part of a Finnish postal and logistics group, has already established a strong presence across the Baltic region, building one of the largest indoor parcel locker networks in Lithuania, Latvia and Estonia, as well as in Finland. The Lithuanian launch marks the company's first step into the outdoor locker segment. From an analytical perspective, the Lithuanian market itself is particularly interesting. In 2025, more than 65% of parcels were collected from parcel lockers. That's an impressive figure – even for those of us familiar with the Polish market, often referred to as a real \"lockerland\"! In my view, this is another indication that parcel lockers are no longer just an alternative delivery channel. In many markets, they are becoming a fundamental part of the logistics infrastructure. And the expansion into outdoor solutions shows that there is still plenty of room for innovation, greater accessibility and customer convenience. Data source: Communications Regulatory Authority of the Republic of Lithuania (RRT), 2025 data.",
+    "date": "3d •",
+    "content": "MIS Analyst and Data Analyst are not interchangeable job titles. I have noticed many companies advertising MIS Analyst positions with responsibilities such as SQL, Power BI, dashboard development and data analysis. These are responsibilities of a Data Analyst. I recently came across a job posting that specifically required 2 to 5 years of experience, with the designation Data Analyst on paper being mandatory. So, someone could spend years performing Data Analyst responsibilities under an MIS Analyst designation and still not qualify for a Data Analyst position elsewhere. Isn't that contradictory? I think there's a need for better clarity and understanding of these roles during recruitment. If you're hiring for a Data Analyst role, advertise it as one. Don't bundle Data Analyst responsibilities under an MIS Analyst title. The designation shouldn't become a barrier to recognising relevant work experience. #DataAnalyst #MISAnalyst #DataAnalytics #HRRecruitment #Hiring",
     "activity_urn": null,
     "post_url": null,
     "emails": [],
-    "search_query": "Home decor suppliers with international distribution capabilities",
+    "search_query": "Data Analyst positions USA",
     "source": "LinkedIn",
-    "extracted_at": "2026-12-21T13:15:54",
+    "extracted_at": "2026-12-30T13:04:03",
     "match_validation": {
       "match_status": "INVALID",
-      "match_score": 10,
-      "industry_match": false,
-      "location_match": true,
+      "match_score": 35,
+      "industry_match": true,
+      "location_match": false,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
+      "matched_evidence": [
+        "data",
+        "hiring",
+        "analyst",
+        "years of experience"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 35
+  },
+  {
+    "author": "Abdul Samay •",
+    "profile_url": "https://www.linkedin.com/in/abdulsamay/",
+    "group_name": "",
+    "date": "2w •",
+    "content": "Turning complex data into meaningful business decisions starts with the right skills — and a resume that communicates them effectively. This Data Scientist Resume Sample highlights the essential elements recruiters look for, including Python, SQL, Machine Learning, Predictive Analytics, Statistical Modeling, and Data Visualization. From building predictive models to uncovering patterns in large datasets, a well-structured resume should demonstrate both technical expertise and measurable business impact. Whether you're an experienced Data Scientist or looking to advance your career in data science, make sure your resume reflects the value you bring beyond just technical skills. ☑ ATS-friendly structure ☑ Relevant technical keywords ☑ Achievement-focused experience ☑ Clean, professional formatting #DataScientist #DataScienceResume #TechResume #ATSResume #MachineLearning #Python #DataAnalytics #ResumeWriting #CareerGrowth",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Data Analyst resumes USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T13:05:15",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 40,
+      "industry_match": true,
+      "location_match": false,
       "intent_match": false,
       "role_match": false,
-      "reason": "Post does not match the requested B2B industry from 'Home Decor Importers, Wholesalers & Suppliers'.",
-      "matched_evidence": [],
+      "reason": "Post does not show sufficient recruitment relevance to 'Data Analyst'.",
+      "matched_evidence": [
+        "data"
+      ],
       "validator_engine": "DETERMINISTIC"
     },
     "match_status": "INVALID",
-    "match_score": 10
+    "match_score": 40
+  },
+  {
+    "author": "Laxmi Kumawat •",
+    "profile_url": "https://www.linkedin.com/in/laxmikumawat27/",
+    "group_name": "",
+    "date": "6mo •",
+    "content": "Top 5 Interview Questions for Senior Data Analysts (18+ Years Experience) | India, UAE, UK, USA, Australia & New Zealand 1. How would you build a data-driven decision-making framework that aligns business strategy, stakeholder expectations, operational goals, and measurable business outcomes? 2. A business unit is reporting declining profitability despite increasing revenue and customer acquisition. How would you investigate the root causes and present actionable recommendations to senior leadership? 3. Describe a situation where you identified a significant business problem or growth opportunity through data analysis. What analytical approach did you use, and what business impact was achieved? 4. How do you leverage SQL, Power BI, Tableau, Python, AI-powered analytics tools, and advanced data modeling techniques to improve decision-making and business performance? 5. If appointed Head of Analytics, Director of Business Intelligence, VP of Data & Analytics, or Chief Data Officer tomorrow, what would be your top priorities during the first 100 days, and how would you measure success after one year? Comment \"Senior Data Analyst\" for detailed answers, analytics frameworks, executive reporting strategies, and interview-winning insights. Follow: Laxmi Kumawat Elite Code Technologies 24 laxmi.010925@gmail.com",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [
+      "laxmi.010925@gmail.com"
+    ],
+    "search_query": "Top Data Analysts USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T13:05:39",
+    "match_validation": {
+      "match_status": "INVALID",
+      "match_score": 35,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": true,
+      "role_match": false,
+      "reason": "Job requires more experience than candidate's 1.5 years.",
+      "matched_evidence": [
+        "data",
+        "interview",
+        "analyst",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "INVALID",
+    "match_score": 35
   }
 ]

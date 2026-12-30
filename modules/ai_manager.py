@@ -1291,7 +1291,11 @@ def analyze_all_posts(
             "post": post,
         }
 
-        if status == "eligible":
+        if active_mode == MODE_RECRUITMENT:
+            # Accept recruitment job postings of any age (even 2+ years old)
+            eligible_posts.append(post)
+            eligible_reasons.append(reason if status == "eligible" else f"Accepted regardless of age ({reason})")
+        elif status == "eligible":
             eligible_posts.append(post)
             eligible_reasons.append(reason)
         elif status == "old":

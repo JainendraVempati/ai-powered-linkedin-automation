@@ -168,7 +168,7 @@ def test_api_jobs_strict_query_and_country_filtering(two_user_clients):
                 VALUES ('url:india_java', 'Java Full Stack Developer', '["Java", "Spring"]', '["Pune, India"]', 'India', '2026-12-20T00:00:00Z')"""
             )
 
-    res = c1.get("/api/jobs?q=Python Full Stack Developers in India").json()
+    res = c1.get("/api/jobs?q=Python Full Stack Developers in India&usa_only=false").json()
     titles_countries = [(r["job_title"], r["country"]) for r in res]
     assert titles_countries == [("Python Full Stack Developer", "India")]
 

@@ -134,13 +134,31 @@ def _has_term(text: str, term: str) -> bool:
     return bool(re.search(rf"\b{re.escape(norm_term)}\b", text))
 
 
-from modules.filtering import _WORLD_COUNTRIES
+from modules.filtering import (
+    _US_COUNTRY_TERMS,
+    _US_METRO_CITIES,
+    _US_STATES,
+    _US_TERRITORIES,
+    _WORLD_COUNTRIES,
+    _has_us_location_signal,
+    job_matches_candidate_experience,
+)
 
-def _canonical_locations(text: str) -> set[str]:
+_LOCATION_ALIASES["usa"] = (
+    set(_LOCATION_ALIASES["usa"])
+    | _US_COUNTRY_TERMS
+    | _US_STATES
+    | _US_TERRITORIES
+    | _US_METRO_CITIES
+)
+
+def _canonical_locations(text: str, raw_text: str = "") -> set[str]:
     found: set[str] = set()
     for canon, aliases in _LOCATION_ALIASES.items():
         if any(_has_term(text, alias) for alias in aliases):
             found.add(canon)
+    if raw_text and _has_us_location_signal(raw_text):
+        found.add("usa")
     for country in _WORLD_COUNTRIES:
         if _has_term(text, country):
             found.add(country)
@@ -306,22 +324,20 @@ def validate_recruitment_match(
     else:
         role_match = intent_match
 
-    # 4. Location match
-    post_locations = _canonical_locations(text)
-    if not req_locations:
+    # 4. Location match (default to USA-only when no location is specified)
+    post_locations = _canonical_locations(text, raw_text=f"{content} {author}")
+    effective_req_locations = req_locations or {"usa"}
+    if effective_req_locations & post_locations:
         location_match = True
         location_conflict = False
-    elif req_locations & post_locations:
-        location_match = True
-        location_conflict = False
-        for loc in sorted(req_locations & post_locations):
+        for loc in sorted(effective_req_locations & post_locations):
             if loc.upper() not in evidence:
                 evidence.append(loc.upper())
-    elif post_locations and not (req_locations & post_locations):
+    elif post_locations and not (effective_req_locations & post_locations):
         location_match = False
         location_conflict = True
     else:
-        # Requested country was specified, but post omitted any recognizable location:
+        # Requested country was specified (or defaulted to USA), but post omitted any recognizable location:
         # do NOT mark location_match=True (cannot be auto-VALID; requires review/rejection).
         location_match = False
         location_conflict = False
@@ -371,7 +387,24 @@ def validate_recruitment_match(
             "location_match": False,
             "intent_match": intent_match,
             "role_match": role_match,
-            "reason": f"Post location ({', '.join(sorted(post_locations)).upper()}) conflicts with requested location ({', '.join(sorted(req_locations)).upper()}).",
+            "reason": f"Post location ({', '.join(sorted(post_locations)).upper()}) conflicts with requested location ({', '.join(sorted(effective_req_locations)).upper()}).",
+            "matched_evidence": evidence[:8],
+            "validator_engine": "DETERMINISTIC",
+        }
+
+    # 5b. Candidate experience validation (when user experience is provided)
+    candidate_years = (search_context or {}).get("candidate_years")
+    if candidate_years is None:
+        candidate_years = (search_context or {}).get("user_experience_years")
+    if candidate_years is not None and not job_matches_candidate_experience(post, candidate_years):
+        return {
+            "match_status": "INVALID",
+            "match_score": min(score, 35),
+            "industry_match": industry_match,
+            "location_match": location_match,
+            "intent_match": intent_match,
+            "role_match": False,
+            "reason": f"Job requires more experience than candidate's {candidate_years} years.",
             "matched_evidence": evidence[:8],
             "validator_engine": "DETERMINISTIC",
         }

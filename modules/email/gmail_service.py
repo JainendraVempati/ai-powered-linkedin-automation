@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 import base64
+import logging
 import mimetypes
 import os
 import re
+import smtplib
+import ssl
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
-from email.utils import parseaddr
+from email.utils import make_msgid, parseaddr
 from typing import Any
 from urllib.parse import urlencode
 
 import httpx
+
+logger = logging.getLogger(__name__)
+
+_VALID_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -28,7 +35,19 @@ GMAIL_SCOPES = (
 
 
 class GmailConfigError(RuntimeError):
-    """Raised when Google OAuth client credentials are not configured."""
+    """Raised when Google OAuth or Gmail SMTP credentials are not configured."""
+
+
+class GmailSMTPConnectionError(RuntimeError):
+    """Raised when connecting to Gmail SMTP fails."""
+
+
+class GmailAuthError(RuntimeError):
+    """Raised when Gmail SMTP authentication fails."""
+
+
+class GmailSendingLimitError(RuntimeError):
+    """Raised when Gmail rejects a message due to sending quota or rate limits."""
 
 
 def get_google_oauth_config() -> tuple[str, str, str]:
@@ -105,22 +124,85 @@ def refresh_access_token(refresh_token: str) -> dict[str, Any]:
         return resp.json()
 
 
-def send_gmail_message(
+def get_mandatory_bcc_emails() -> list[str]:
+    """Return validated mandatory BCC email addresses configured via environment variables."""
+    candidates: list[str] = []
+    for env_key in ("BCC_EMAIL_1", "BCC_EMAIL_2"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            candidates.append(val)
+
+    raw = (
+        os.environ.get("RECRUITIQ_MANDATORY_BCC", "")
+        or os.environ.get("MANDATORY_BCC_EMAILS", "")
+    ).strip()
+    if raw:
+        candidates.extend(re.split(r"[,;\s]+", raw))
+
+    out: list[str] = []
+    seen: set[str] = set()
+    for part in candidates:
+        addr = part.strip()
+        if addr and _VALID_EMAIL_RE.match(addr):
+            low = addr.lower()
+            if low not in seen:
+                seen.add(low)
+                out.append(addr)
+    return out
+
+
+def is_smtp_configured() -> bool:
+    """Return True if SMTP_EMAIL and SMTP_APP_PASSWORD are set in the environment."""
+    return bool(
+        os.environ.get("SMTP_EMAIL", "").strip()
+        and os.environ.get("SMTP_APP_PASSWORD", "").strip()
+    )
+
+
+def get_smtp_config() -> tuple[str, str, str, int]:
+    """Return (smtp_email, smtp_app_password, smtp_host, smtp_port) from environment variables."""
+    smtp_email = os.environ.get("SMTP_EMAIL", "").strip()
+    smtp_password = os.environ.get("SMTP_APP_PASSWORD", "").strip()
+    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com").strip() or "smtp.gmail.com"
+    try:
+        smtp_port = int(os.environ.get("SMTP_PORT", "587").strip() or "587")
+    except ValueError:
+        smtp_port = 587
+    if not smtp_email or not smtp_password:
+        raise GmailConfigError(
+            "Gmail SMTP is not configured. Set SMTP_EMAIL and SMTP_APP_PASSWORD in environment variables."
+        )
+    if not _VALID_EMAIL_RE.match(smtp_email):
+        raise GmailConfigError("SMTP_EMAIL is not a valid email address.")
+    return smtp_email, smtp_password, smtp_host, smtp_port
+
+
+def build_submission_email_message(
     *,
-    access_token: str,
     sender_email: str,
     recipient_email: str,
     subject: str,
     body: str,
-    thread_id: str | None = None,
+    bcc_emails: list[str] | None = None,
     in_reply_to: str | None = None,
     references: str | None = None,
     attachments: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
+    include_bcc_header: bool = True,
+) -> EmailMessage:
+    """Construct a MIME EmailMessage with From, To, Subject, optional Bcc, and attachments."""
     msg = EmailMessage()
-    msg["To"] = recipient_email
-    msg["From"] = sender_email
+    msg["To"] = recipient_email.strip()
+    msg["From"] = sender_email.strip()
     msg["Subject"] = subject
+    msg["Message-ID"] = make_msgid(domain=sender_email.split("@", 1)[-1] if "@" in sender_email else None)
+    if bcc_emails and include_bcc_header:
+        clean_bcc = [
+            e.strip()
+            for e in bcc_emails
+            if e and e.strip() and e.strip().lower() != recipient_email.strip().lower()
+        ]
+        if clean_bcc:
+            msg["Bcc"] = ", ".join(clean_bcc)
     if in_reply_to:
         msg["In-Reply-To"] = in_reply_to
     if references:
@@ -145,6 +227,137 @@ def send_gmail_message(
             subtype=subtype,
             filename=filename,
         )
+    return msg
+
+
+def _is_sending_limit_error(code: int, message: str) -> bool:
+    low = (message or "").lower()
+    if code in {421, 454, 550} and any(
+        kw in low for kw in ("quota", "limit", "rate", "too many", "daily", "exceeded")
+    ):
+        return True
+    return any(
+        kw in low
+        for kw in (
+            "daily user sending quota exceeded",
+            "sending limit",
+            "rate limit",
+            "too many messages",
+            "quota exceeded",
+        )
+    )
+
+
+def send_gmail_smtp(
+    *,
+    sender_email: str | None = None,
+    recipient_email: str,
+    subject: str,
+    body: str,
+    bcc_emails: list[str] | None = None,
+    in_reply_to: str | None = None,
+    references: str | None = None,
+    attachments: list[dict[str, Any]] | None = None,
+    smtp_client_factory: Any = None,
+) -> dict[str, Any]:
+    """Send an email via Gmail SMTP with BCC recipients in the SMTP envelope only (hidden from To/headers)."""
+    smtp_email, smtp_password, smtp_host, smtp_port = get_smtp_config()
+    effective_from = (sender_email or smtp_email).strip()
+    clean_to = (recipient_email or "").strip()
+    if not _VALID_EMAIL_RE.match(clean_to):
+        raise ValueError("Invalid recipient email address.")
+
+    clean_bcc: list[str] = []
+    seen_bcc: set[str] = set()
+    for addr in bcc_emails or []:
+        s = (addr or "").strip()
+        if s and _VALID_EMAIL_RE.match(s) and s.lower() != clean_to.lower() and s.lower() not in seen_bcc:
+            seen_bcc.add(s.lower())
+            clean_bcc.append(s)
+
+    msg = build_submission_email_message(
+        sender_email=effective_from,
+        recipient_email=clean_to,
+        subject=subject,
+        body=body,
+        bcc_emails=clean_bcc,
+        in_reply_to=in_reply_to,
+        references=references,
+        attachments=attachments,
+        include_bcc_header=True,
+    )
+    envelope_recipients = [clean_to, *clean_bcc]
+    message_id = str(msg["Message-ID"] or "").strip()
+
+    context = ssl.create_default_context()
+    try:
+        if smtp_client_factory is not None:
+            server = smtp_client_factory(smtp_host, smtp_port)
+        elif smtp_port == 465:
+            server = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=30, context=context)
+        else:
+            server = smtplib.SMTP(smtp_host, smtp_port, timeout=30)
+
+        with server:
+            if smtp_port != 465 and hasattr(server, "starttls"):
+                server.ehlo()
+                server.starttls(context=context)
+                server.ehlo()
+            server.login(smtp_email, smtp_password)
+            # smtplib.SMTP.send_message strips Bcc headers from the transmitted copy
+            # while delivering to all envelope_recipients (To + BCC).
+            refused = server.send_message(msg, from_addr=effective_from, to_addrs=envelope_recipients)
+            if refused:
+                raise GmailSMTPConnectionError(f"SMTP server refused recipients: {', '.join(refused.keys())}")
+    except smtplib.SMTPAuthenticationError as exc:
+        logger.error("Gmail SMTP authentication failed for %s", smtp_email)
+        raise GmailAuthError("Gmail SMTP authentication failed. Verify SMTP_EMAIL and SMTP_APP_PASSWORD.") from exc
+    except smtplib.SMTPResponseException as exc:
+        err_text = exc.smtp_error.decode("utf-8", errors="replace") if isinstance(exc.smtp_error, bytes) else str(exc.smtp_error)
+        if _is_sending_limit_error(int(exc.smtp_code or 0), err_text):
+            logger.error("Gmail sending limit reached (%s) when sending to %s", exc.smtp_code, clean_to)
+            raise GmailSendingLimitError(
+                f"Gmail sending limit reached (SMTP {exc.smtp_code}). Stopping without retrying."
+            ) from exc
+        logger.error("Gmail SMTP error (%s) sending to %s: %s", exc.smtp_code, clean_to, err_text)
+        raise GmailSMTPConnectionError(f"Gmail SMTP error ({exc.smtp_code}): {err_text}") from exc
+    except (smtplib.SMTPException, OSError, TimeoutError) as exc:
+        logger.error("Gmail SMTP connection error sending to %s: %s", clean_to, exc)
+        raise GmailSMTPConnectionError(f"Unable to send via Gmail SMTP: {exc}") from exc
+
+    logger.info("Sent email via Gmail SMTP to %s (BCC count=%d, message_id=%s)", clean_to, len(clean_bcc), message_id)
+    return {
+        "provider_message_id": message_id,
+        "provider_thread_id": None,
+        "delivery_method": "SMTP",
+        "envelope_recipients": envelope_recipients,
+    }
+
+
+def send_gmail_message(
+    *,
+    access_token: str,
+    sender_email: str,
+    recipient_email: str,
+    subject: str,
+    body: str,
+    bcc_emails: list[str] | None = None,
+    thread_id: str | None = None,
+    in_reply_to: str | None = None,
+    references: str | None = None,
+    attachments: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    msg = build_submission_email_message(
+        sender_email=sender_email,
+        recipient_email=recipient_email,
+        subject=subject,
+        body=body,
+        bcc_emails=bcc_emails,
+        in_reply_to=in_reply_to,
+        references=references,
+        attachments=attachments,
+        include_bcc_header=True,
+    )
 
     raw_b64 = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
     payload: dict[str, Any] = {"raw": raw_b64}

@@ -1,27 +1,19 @@
 {
-    "search_mode": "B2B_LEAD_GENERATION",
-    "workflow_mode": null,
-    "search_intent": "Identify potential home decor importers, wholesalers, and suppliers",
-    "industry": "Home Decor",
-    "target_roles": [],
+    "search_mode": "RECRUITMENT",
+    "workflow_mode": "DATA_ANALYST",
+    "search_intent": "Discover data analyst job opportunities and relevant candidates in the USA",
+    "industry": null,
+    "target_roles": [
+        "Data Analyst"
+    ],
     "related_roles": [],
-    "target_audiences": [
-        "Importers",
-        "Wholesalers",
-        "Suppliers"
-    ],
-    "desired_commercial_roles": [
-        "BUYER",
-        "IMPORTER",
-        "RETAILER",
-        "WHOLESALER",
-        "PURCHASING_DECISION_MAKER"
-    ],
+    "target_audiences": [],
+    "desired_commercial_roles": [],
     "required_skills": [],
     "employment_type": [],
     "contract_type": [],
     "location": {
-        "country": null,
+        "country": "USA",
         "regions": [],
         "raw_text": null
     },
@@ -30,24 +22,22 @@
     "opportunity_type": null,
     "contact_designations": {
         "explicit": [],
-        "suggested": [
-            "Decision-Maker",
-            "Business Owner",
-            "Purchase Manager"
-        ]
+        "suggested": []
     },
     "search_queries": [
-        "Home decor importers in the USA",
-        "Home decor wholesalers and suppliers in Europe",
-        "Decision-makers in home decor import and export businesses",
-        "Home decor importers and wholesalers in Asia",
-        "Buyers of home decor products from China",
-        "Home decor suppliers with international distribution capabilities",
-        "Home Decor retailers"
+        "Data Analyst job opportunities USA",
+        "Data Analyst recruitment USA",
+        "Hiring Data Analyst USA",
+        "Data Analyst positions USA",
+        "Recruit Data Analyst USA",
+        "Data Analyst requirements USA",
+        "Data Analyst resumes USA",
+        "Top Data Analysts USA"
     ],
     "exclusion_signals": [],
     "search_time_window": null,
     "needs_clarification": false,
     "clarification_reason": null,
-    "original_query": "Home Decor Importers, Wholesalers & Suppliers"
+    "original_query": "Data Analyst",
+    "candidate_years": 1.5
 }

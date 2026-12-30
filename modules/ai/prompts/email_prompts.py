@@ -32,7 +32,8 @@ def build_email_generation_prompt(
         "1. Use ONLY verified facts from the provided JSON context.\n"
         "2. Do NOT invent prior conversations, fake relationships, or unverified claims.\n"
         "3. Keep the email concise, clear, and professional.\n"
-        "4. Return valid JSON ONLY with keys: subject, body, personalization_reason, confidence (0.0-1.0).\n\n"
+        "4. Return valid JSON ONLY with keys: subject, body, personalization_reason, confidence (0.0-1.0).\n"
+        "5. For job/recruitment outreach, ALWAYS include both the job name (job_title) and the LinkedIn post URL (post_url) in the email.\n\n"
         f"OPPORTUNITY CONTEXT:\n{json.dumps(opportunity_context, ensure_ascii=False)}\n\n"
         f"SENDER PROFILE:\n{json.dumps(user_profile, ensure_ascii=False)}\n"
     )

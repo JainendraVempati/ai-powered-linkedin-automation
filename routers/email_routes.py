@@ -10,13 +10,16 @@ import time
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 
-from modules.auth.auth_dependencies import get_auth_db, get_current_user, require_csrf
+from modules.auth.auth_dependencies import get_auth_db, get_current_user, get_optional_user, require_csrf
 from modules.email.gmail_service import (
+    GmailAuthError,
     GmailConfigError,
+    GmailSMTPConnectionError,
+    GmailSendingLimitError,
     build_google_auth_url,
     exchange_code_for_tokens,
 )
@@ -29,6 +32,7 @@ from modules.email.outreach_service import (
     disconnect_email_account,
     generate_drafts,
     get_draft,
+    get_draft_preview,
     get_email_notifications,
     list_draft_attachments,
     list_drafts,
@@ -51,13 +55,13 @@ from modules.services.resume_customizer import (
 )
 
 router = APIRouter(prefix="/api/email", tags=["email"])
-_OAUTH_STATES: dict[str, tuple[int, float]] = {}
+_OAUTH_STATES: dict[str, tuple[int, float, str]] = {}
 _OAUTH_STATE_TTL_SECONDS = 900  # 15 minutes
 
 
 def _prune_oauth_states() -> None:
     now = time.monotonic()
-    expired = [k for k, (_, exp) in _OAUTH_STATES.items() if exp <= now]
+    expired = [k for k, entry in _OAUTH_STATES.items() if entry[1] <= now]
     for k in expired:
         _OAUTH_STATES.pop(k, None)
 
@@ -76,7 +80,7 @@ class UpdateDraftRequest(BaseModel):
 
 
 class SendDraftRequest(BaseModel):
-    account_id: int
+    account_id: int | None = None
     idempotency_key: str | None = None
 
 
@@ -134,6 +138,18 @@ def api_get_draft(
 ):
     try:
         return get_draft(conn, current_user["user_id"], draft_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/drafts/{draft_id}/preview")
+def api_preview_draft(
+    draft_id: int,
+    current_user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_auth_db),
+):
+    try:
+        return get_draft_preview(conn, current_user["user_id"], draft_id)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -396,6 +412,12 @@ def api_send_draft(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except GmailConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except GmailSendingLimitError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except GmailAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except GmailSMTPConnectionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     except httpx.HTTPStatusError as exc:
         status = exc.response.status_code if exc.response is not None else 502
         if status == 401:
@@ -416,10 +438,14 @@ def api_send_draft(
 
 
 @router.get("/accounts/connect")
-def api_connect_gmail(current_user: dict[str, Any] = Depends(get_current_user)):
+def api_connect_gmail(
+    request: Request,
+    current_user: dict[str, Any] = Depends(get_current_user),
+):
     _prune_oauth_states()
     state = secrets.token_urlsafe(24)
-    _OAUTH_STATES[state] = (current_user["user_id"], time.monotonic() + _OAUTH_STATE_TTL_SECONDS)
+    origin = str(request.base_url).rstrip("/")
+    _OAUTH_STATES[state] = (current_user["user_id"], time.monotonic() + _OAUTH_STATE_TTL_SECONDS, origin)
     try:
         auth_url = build_google_auth_url(state)
     except GmailConfigError as exc:
@@ -433,20 +459,29 @@ def api_gmail_callback(
     code: str | None = Query(default=None),
     state: str | None = Query(default=None),
     error: str | None = Query(default=None),
-    current_user: dict[str, Any] = Depends(get_current_user),
+    current_user: dict[str, Any] | None = Depends(get_optional_user),
     conn: sqlite3.Connection = Depends(get_auth_db),
 ):
-    if error or not code or not state:
-        return RedirectResponse(url="/?gmail=error")
     _prune_oauth_states()
-    entry = _OAUTH_STATES.pop(state, None)
+    entry = _OAUTH_STATES.pop(state, None) if state else None
     expected_user = entry[0] if entry else None
-    if expected_user != current_user["user_id"]:
+    origin = entry[2] if entry and len(entry) > 2 else ""
+    redirect_base = origin or ""
+
+    if error or not code or not state:
+        return RedirectResponse(url=f"{redirect_base}/?gmail=error")
+    if not expected_user or (current_user is not None and expected_user != current_user["user_id"]):
         raise HTTPException(status_code=400, detail="Invalid or expired OAuth state.")
     try:
         tokens = exchange_code_for_tokens(code)
     except GmailConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except GmailSendingLimitError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except GmailAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except GmailSMTPConnectionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail=f"Google OAuth token exchange failed: {exc}") from exc
     email_addr = tokens.get("email_address")
@@ -455,11 +490,11 @@ def api_gmail_callback(
     with conn:
         save_connected_gmail_account(
             conn,
-            user_id=current_user["user_id"],
+            user_id=expected_user,
             email_address=email_addr,
             credentials=tokens,
         )
-    return RedirectResponse(url="/?gmail=connected")
+    return RedirectResponse(url=f"{redirect_base}/?gmail=connected")
 
 
 @router.get("/accounts")

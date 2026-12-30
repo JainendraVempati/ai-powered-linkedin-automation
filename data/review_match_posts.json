@@ -1,1 +1,89 @@
-[]
+[
+  {
+    "author": "Shruti Todkar •",
+    "profile_url": "https://www.linkedin.com/in/shruti-todkar-62967a370/",
+    "group_name": "",
+    "date": "22h •",
+    "content": "One Excel dataset. 4 years of sales. Clear business answers. ☕ I just built an interactive Coffee Sales Analysis Dashboard in Microsoft Excel to turn raw 2019–2022 transaction data into actionable insights. 📊 Here is what the data revealed: → United States dominates total revenue ($35,000+), far ahead of Ireland and the UK. → Arabica and Liberica drove the highest monthly peaks ($800+ in single-category sales). → Loyal repeat buyers like Allis Wilmore and Brenn Dundredge lead the top 5 customer segment. To make exploration effortless, I added interactive Slicers (Roast Type, Pack Size, Loyalty Card) and a dynamic Order Date Timeline powered by Pivot Tables & Pivot Charts. Check out the dashboard, screenshots, and Excel file on GitHub: https://lnkd.in/dsNa9tZh #DataAnalytics #MicrosoftExcel #DataVisualization #ExcelDashboard #DataAnalyst #PortfolioProject #BusinessIntelligence",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Top Data Analysts USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T13:05:40",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 55,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "data",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 55
+  },
+  {
+    "author": "Rutva Bhatt •",
+    "profile_url": "https://www.linkedin.com/in/rutvabhatt/",
+    "group_name": "",
+    "date": "1w •",
+    "content": "🚀 My first end-to-end data project: US credit card complaints. I analysed 98,664 complaints from the CFPB public database (Dec 2025 to Dec 2026). What I did: 1️⃣ Checked the data quality (blank IDs, duplicates, dates) 2️⃣ Analysed it in SQL Server with CTEs, window functions and HAVING 3️⃣ Built a Power BI dashboard with KPI cards, a monthly trend, top-10 charts and slicers What I found: • Capital One had the most complaints: 14.9% of the total • 98.7% of complaints got a timely response • About 24.8% ended with relief for the customer One caution: the last months look low because complaints are reported with a delay, so I did not treat them as a real drop. I will share the full project on GitHub soon. What would you add to a complaint dashboard? #DataAnalytics #PowerBI #SQL #FinTech #Portfolio",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Top Data Analysts USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T13:05:44",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 55,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "data",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 55
+  },
+  {
+    "author": "Aishwarya Wani •",
+    "profile_url": "https://www.linkedin.com/in/aishwarya-wani-abc01/",
+    "group_name": "",
+    "date": "1w • Edited •",
+    "content": "📊 Sales Performance Analytics | SQL + Power BI From raw data to business insights: here is my first end-to-end analytics project. I transformed 5,901 rows of sales data into an interactive dashboard using MySQL and Power BI. 🛠️ Approach 1️⃣ Loaded the raw CSV data into MySQL 2️⃣ Modelled it into four related tables: Customers, Products, Orders and Order Items 3️⃣ Analysed it using JOINs, a view and window functions 4️⃣ Brought the joined data into Power BI and built DAX measures and interactive visuals 💡 Key Insights 🔹 $1.57M in sales, $175K in profit and an 11.19% profit margin 🔹 The West region leads with 33% of total sales 🔹 California is the top state, with about $335K in sales 🔹 Copiers are the most profitable sub-category 🔹 Sales rose sharply in the closing months of 2020 🎯 Skills Applied: Data Modelling | SQL | DAX | Data Visualization | Business Analysis Built on a sample US retail dataset (2019–2020). GitHub: https://lnkd.in/dPGeGGne I would welcome your feedback and suggestions. #SQL #MySQL #PowerBI #DataAnalytics #DataVisualization #DAX #BusinessIntelligence #PortfolioProject",
+    "activity_urn": null,
+    "post_url": null,
+    "emails": [],
+    "search_query": "Top Data Analysts USA",
+    "source": "LinkedIn",
+    "extracted_at": "2026-12-30T13:05:47",
+    "match_validation": {
+      "match_status": "NEEDS_REVIEW",
+      "match_score": 55,
+      "industry_match": true,
+      "location_match": true,
+      "intent_match": false,
+      "role_match": false,
+      "reason": "Partial match with recruitment request; manual review recommended before AI analysis.",
+      "matched_evidence": [
+        "data",
+        "USA"
+      ],
+      "validator_engine": "DETERMINISTIC"
+    },
+    "match_status": "NEEDS_REVIEW",
+    "match_score": 55
+  }
+]
