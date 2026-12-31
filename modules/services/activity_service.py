@@ -329,6 +329,14 @@ def get_user_search_history(
                 shp.job_id,
                 shp.business_lead_id,
                 shp.post_url,
+                COALESCE(
+                    (SELECT ps.linkedin_profile_url FROM post_sources ps
+                     WHERE ps.job_id = shp.job_id AND ps.linkedin_profile_url IS NOT NULL AND TRIM(ps.linkedin_profile_url) != ''
+                     ORDER BY ps.id DESC LIMIT 1),
+                    (SELECT ps2.linkedin_profile_url FROM post_sources ps2
+                     WHERE ps2.source_key = shp.source_key AND ps2.linkedin_profile_url IS NOT NULL AND TRIM(ps2.linkedin_profile_url) != ''
+                     ORDER BY ps2.id DESC LIMIT 1)
+                ) AS linkedin_profile_url,
                 shp.activity_urn,
                 shp.linkedin_author,
                 COALESCE(j.job_title, shp.job_title) AS job_title,
@@ -388,7 +396,7 @@ def get_user_search_history(
         sid = int(s["search_id"])
         s["posts"] = grouped[sid]
         s["failed_posts"] = failed_grouped[sid]
-        s["retained_count"] = len(grouped[sid])
+        s["retained_count"] = max(0, len(grouped[sid]) - (drafted_counts[sid] if include_drafted else 0))
         s["drafted_count"] = drafted_counts[sid]
         s["failed_count"] = len(failed_grouped[sid])
 

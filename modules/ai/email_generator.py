@@ -179,15 +179,77 @@ def _analyze_job_candidate_alignment(
         }:
             _add_unique(domain_exp_items, sk)
 
-    # Fallback ONLY when JD overlap produced zero skills across all buckets (never dump unrelated skills alongside matched ones)
-    if not core_skills and not cloud_tools and not domain_exp_items:
-        core_skills = langs_fw_all[:5]
-        cloud_tools = cloud_tools_all[:5]
-    elif not core_skills and not cloud_tools:
-        # Both primary technical buckets empty; preserve verified core profile lightly
-        core_skills = langs_fw_all[:4]
+    # Snapshot the strictly JD-matched skills BEFORE backfilling to minimum bucket counts.
+    # This keeps project/experience/cert scoring and the intro line grounded in real JD overlap.
+    jd_matched_core = list(core_skills)
+    jd_matched_cloud = list(cloud_tools)
+    matched_terms_for_scoring = core_terms | {s.lower() for s in (jd_matched_core + jd_matched_cloud + domain_exp_items)}
 
-    matched_terms_for_scoring = core_terms | {s.lower() for s in (core_skills + cloud_tools + domain_exp_items)}
+    # Count how frequently each technology appears across the candidate's roles & projects
+    # so backfill always prioritizes the candidate's real, core technologies.
+    usage_counts: dict[str, int] = {}
+    project_and_role_techs: list[str] = []
+    for emp in candidate_json.get("employment_history") or []:
+        if not isinstance(emp, dict):
+            continue
+        for t in emp.get("technologies_used") or []:
+            t_str = str(t).strip()
+            if t_str:
+                usage_counts[t_str.lower()] = usage_counts.get(t_str.lower(), 0) + 1
+                project_and_role_techs.append(t_str)
+    for proj in candidate_json.get("projects") or []:
+        if not isinstance(proj, dict):
+            continue
+        for t in proj.get("technologies") or []:
+            t_str = str(t).strip()
+            if t_str:
+                usage_counts[t_str.lower()] = usage_counts.get(t_str.lower(), 0) + 1
+                project_and_role_techs.append(t_str)
+
+    def _prioritize_by_usage(skills: list[str]) -> list[str]:
+        seen: set[str] = set()
+        unique: list[str] = []
+        for s in skills:
+            low = s.lower()
+            if low not in seen:
+                seen.add(low)
+                unique.append(s)
+        # Stable sort: skills used in projects/roles first (highest count first), then original resume order
+        return sorted(unique, key=lambda s: usage_counts.get(s.lower(), 0), reverse=True)
+
+    # Ensure each technical bucket lists at least 4 verified candidate technologies (when available),
+    # keeping JD-matched skills first and supplementing with core technologies from projects/experience/profile.
+    min_bucket_skills = 4
+
+    if len(core_skills) < min_bucket_skills:
+        for sk in _prioritize_by_usage(langs_fw_all):
+            if len(core_skills) >= min_bucket_skills:
+                break
+            _add_unique(core_skills, sk)
+
+    if len(cloud_tools) < min_bucket_skills:
+        for sk in _prioritize_by_usage(cloud_tools_all):
+            if len(cloud_tools) >= min_bucket_skills:
+                break
+            _add_unique(cloud_tools, sk)
+
+    # If either bucket is still below minimum, draw remaining unique technologies from projects/roles
+    used_across_buckets = {s.lower() for s in (core_skills + cloud_tools)}
+    if len(cloud_tools) < min_bucket_skills:
+        for sk in _prioritize_by_usage(project_and_role_techs):
+            if len(cloud_tools) >= min_bucket_skills:
+                break
+            if sk.lower() not in used_across_buckets and sk.lower() not in langs_fw_set:
+                _add_unique(cloud_tools, sk)
+                used_across_buckets.add(sk.lower())
+
+    if len(core_skills) < min_bucket_skills:
+        for sk in _prioritize_by_usage(project_and_role_techs):
+            if len(core_skills) >= min_bucket_skills:
+                break
+            if sk.lower() not in used_across_buckets and sk.lower() not in cloud_tools_set:
+                _add_unique(core_skills, sk)
+                used_across_buckets.add(sk.lower())
 
     # Rank and filter employment history highlights strictly by relevance to JD
     scored_roles: list[tuple[int, str]] = []
@@ -286,6 +348,7 @@ def _analyze_job_candidate_alignment(
         "cloud_tools": cloud_tools,
         "domain_exp_items": domain_exp_items,
         "highlights": highlights,
+        "jd_matched_skills": jd_matched_core + jd_matched_cloud,
     }
 
 
@@ -320,6 +383,8 @@ def _build_candidate_submission_email(
     ).strip()
     raw_post_url = (opportunity_context.get("post_url") or "").strip()
     post_url = raw_post_url if raw_post_url and not raw_post_url.startswith("[") else ""
+    raw_profile_url = (opportunity_context.get("linkedin_profile_url") or "").strip()
+    profile_url = raw_profile_url if raw_profile_url and not raw_profile_url.startswith("[") else ""
 
     raw_full_name = _flag_or_val(cand.get("full_name"), "Candidate Name - Requires Verification")
     cand_name = raw_full_name.title() if raw_full_name.isupper() else raw_full_name
@@ -388,7 +453,14 @@ def _build_candidate_submission_email(
     loc_bits = [x for x in [work_mode, location_ctx] if x and x.lower() not in {"not specified", "n/a"}]
     role_phrase = " ".join(role_context_bits) + (f" ({', '.join(loc_bits)})" if loc_bits else "")
 
-    top_focus = ", ".join((core_skills + cloud_tools)[:4])
+    unique_focus: list[str] = []
+    seen_focus: set[str] = set()
+    for sk in alignment.get("jd_matched_skills", []) + core_skills + cloud_tools:
+        low = sk.lower()
+        if low not in seen_focus:
+            seen_focus.add(low)
+            unique_focus.append(sk)
+    top_focus = ", ".join(unique_focus[:4])
     if top_focus:
         intro_line = (
             f"I reviewed your {role_phrase} opening and am pleased to present {cand_name} ({cand_exp} experience), "
@@ -456,6 +528,12 @@ def _build_candidate_submission_email(
             "Original LinkedIn Job Post URL:",
             post_url,
         ])
+    elif profile_url:
+        body_parts.extend([
+            "",
+            "LinkedIn Author Profile URL:",
+            profile_url,
+        ])
 
     body_parts.extend([
         "",
@@ -516,10 +594,13 @@ def generate_personalized_email(
     if is_recruitment:
         job_title = (opportunity_context.get("job_title") or "").strip()
         post_url = (opportunity_context.get("post_url") or "").strip()
+        profile_url = (opportunity_context.get("linkedin_profile_url") or "").strip()
         if job_title and job_title.lower() not in data["body"].lower():
             data["body"] = f"Job Title: {job_title}\n\n{data['body']}"
         if post_url and post_url not in data["body"]:
             data["body"] = f"{data['body'].rstrip()}\n\nOriginal LinkedIn Job Post URL: {post_url}"
+        elif profile_url and profile_url not in data["body"]:
+            data["body"] = f"{data['body'].rstrip()}\n\nLinkedIn Author Profile URL: {profile_url}"
     if signature and signature not in data["body"]:
         data["body"] = f"{data['body'].rstrip()}\n\n{signature}"
     return data
@@ -539,7 +620,13 @@ def _deterministic_fallback_email(
     if "RECRUITER" in email_type or "JOB" in email_type:
         job_title = (opportunity_context.get("job_title") or "the open role").strip()
         post_url = (opportunity_context.get("post_url") or "").strip()
-        url_section = f"\nOriginal LinkedIn Job Post URL: {post_url}\n" if post_url else ""
+        profile_url = (opportunity_context.get("linkedin_profile_url") or "").strip()
+        if post_url:
+            url_section = f"\nOriginal LinkedIn Job Post URL: {post_url}\n"
+        elif profile_url:
+            url_section = f"\nLinkedIn Author Profile URL: {profile_url}\n"
+        else:
+            url_section = ""
         subject = f"Regarding {job_title} opportunity"
         body = (
             f"Hello {recipient},\n\n"

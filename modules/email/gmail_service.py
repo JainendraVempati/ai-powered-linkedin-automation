@@ -228,6 +228,7 @@ def render_email_html(body: str) -> str:
         if _SECTION_HEADING_RE.match(line) or line in {
             "Recruiter Contact Information:",
             "Original LinkedIn Job Post URL:",
+            "LinkedIn Author Profile URL:",
         }:
             blocks.append(
                 f'<h3 style="margin:16px 0 6px 0;font-size:13px;letter-spacing:0.04em;'

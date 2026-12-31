@@ -111,7 +111,13 @@ def extract_opportunity_contact(
                        WHERE ps.job_id = j.id ORDER BY ps.id DESC LIMIT 1) AS source_email_addresses,
                       (SELECT ps.post_url FROM post_sources ps
                        WHERE ps.job_id = j.id AND ps.post_url IS NOT NULL AND TRIM(ps.post_url) != ''
-                       ORDER BY ps.id DESC LIMIT 1) AS post_url
+                       ORDER BY ps.id DESC LIMIT 1) AS post_url,
+                      (SELECT ps.activity_urn FROM post_sources ps
+                       WHERE ps.job_id = j.id AND ps.activity_urn IS NOT NULL AND TRIM(ps.activity_urn) != ''
+                       ORDER BY ps.id DESC LIMIT 1) AS activity_urn,
+                      (SELECT ps.linkedin_profile_url FROM post_sources ps
+                       WHERE ps.job_id = j.id AND ps.linkedin_profile_url IS NOT NULL AND TRIM(ps.linkedin_profile_url) != ''
+                       ORDER BY ps.id DESC LIMIT 1) AS linkedin_profile_url
                FROM user_job_activity a
                JOIN job_requirements j ON j.id = a.job_id
                LEFT JOIN job_recruiter_contacts jrc ON jrc.job_id = j.id
@@ -129,6 +135,17 @@ def extract_opportunity_contact(
             or _first_valid_email(orig_content)
         )
         phone = _first_phone(row["recruiter_phone"], orig_content)
+        raw_post_url = (row["post_url"] or "").strip()
+        raw_urn = (row["activity_urn"] or "").strip()
+        resolved_post_url = None
+        if raw_post_url and "/in/" not in raw_post_url.lower() and "/company/" not in raw_post_url.lower() and any(
+            tok in raw_post_url.lower() for tok in ("/feed/update/", "/posts/", "/pulse/", "urn:li:")
+        ):
+            resolved_post_url = raw_post_url
+        elif raw_urn and raw_urn.lower().startswith("urn:li:"):
+            resolved_post_url = f"https://www.linkedin.com/feed/update/{raw_urn}/"
+        raw_profile_url = (row["linkedin_profile_url"] or "").strip()
+        resolved_profile_url = raw_profile_url if raw_profile_url and "linkedin.com/" in raw_profile_url.lower() else None
         return {
             "activity_id": row["activity_id"],
             "job_id": row["job_id"],
@@ -156,7 +173,9 @@ def extract_opportunity_contact(
                 "eligibility_requirements": row["eligibility_requirements"],
                 "summary": row["summary"],
                 "original_content": row["original_content"],
-                "post_url": row["post_url"],
+                "post_url": resolved_post_url,
+                "activity_urn": raw_urn or None,
+                "linkedin_profile_url": resolved_profile_url,
             },
         }
 
@@ -620,7 +639,7 @@ def get_draft_preview(conn: sqlite3.Connection, user_id: int, draft_id: int) -> 
                 )
                 ctx = opp.get("context") or {}
                 original_job_description = str(ctx.get("original_content") or ctx.get("summary") or "").strip()
-                linkedin_job_url = str(ctx.get("post_url") or "").strip()
+                linkedin_job_url = str(ctx.get("post_url") or ctx.get("linkedin_profile_url") or "").strip()
                 if ctx.get("recruiter_name"):
                     recruiter_name = str(ctx["recruiter_name"]).strip()
             except LookupError:

@@ -167,6 +167,17 @@ def _resolve_linkedin_post_url(post_url: Any, activity_urn: Any = None) -> str |
     return None
 
 
+def _resolve_linkedin_profile_url(profile_url: Any) -> str | None:
+    """Return a validated LinkedIn profile/company URL as secondary reference when no post URL exists."""
+    raw = str(profile_url or "").strip()
+    if not raw:
+        return None
+    low = raw.lower()
+    if "linkedin.com/" in low and ("/in/" in low or "/company/" in low):
+        return raw
+    return None
+
+
 def decode_job(row: dict[str, Any]) -> dict[str, Any]:
     list_keys = [
         "related_titles",
@@ -185,6 +196,9 @@ def decode_job(row: dict[str, Any]) -> dict[str, Any]:
     normalize_employment_fields(row)
     row["work_mode_label"] = work_mode_label(row.get("work_mode"))
     row["post_url"] = _resolve_linkedin_post_url(row.get("post_url"), row.get("activity_urn"))
+    row["linkedin_profile_url"] = _resolve_linkedin_profile_url(row.get("linkedin_profile_url"))
+    row["linkedin_url"] = row["post_url"] or row["linkedin_profile_url"]
+    row["linkedin_url_type"] = "post" if row["post_url"] else ("profile" if row["linkedin_profile_url"] else None)
     row["age_days"] = parse_linkedin_age(row.get("date_text"))
     return row
 
@@ -566,6 +580,9 @@ def jobs(
              (SELECT ps.activity_urn FROM post_sources ps
               WHERE ps.job_id=j.id AND ps.activity_urn IS NOT NULL AND TRIM(ps.activity_urn) != ''
               ORDER BY ps.id DESC LIMIT 1) AS activity_urn,
+             (SELECT ps.linkedin_profile_url FROM post_sources ps
+              WHERE ps.job_id=j.id AND ps.linkedin_profile_url IS NOT NULL AND TRIM(ps.linkedin_profile_url) != ''
+              ORDER BY ps.id DESC LIMIT 1) AS linkedin_profile_url,
              (SELECT ps.original_content FROM post_sources ps
               WHERE ps.job_id=j.id ORDER BY ps.id DESC LIMIT 1) AS original_content,
              (SELECT ps.linkedin_author FROM post_sources ps
@@ -698,10 +715,12 @@ def job_detail(job_id: int, current_user: dict[str, Any] = Depends(get_current_u
     source_list = [dict(x) for x in sources]
     for src in source_list:
         src["post_url"] = _resolve_linkedin_post_url(src.get("post_url"), src.get("activity_urn"))
+        src["linkedin_profile_url"] = _resolve_linkedin_profile_url(src.get("linkedin_profile_url"))
     if source_list:
         job["date_text"] = source_list[0].get("date_text")
         job["post_url"] = next((s.get("post_url") for s in source_list if s.get("post_url")), None)
         job["activity_urn"] = next((s.get("activity_urn") for s in source_list if s.get("activity_urn")), None)
+        job["linkedin_profile_url"] = next((s.get("linkedin_profile_url") for s in source_list if s.get("linkedin_profile_url")), None)
     decode_job(job)
 
     return {

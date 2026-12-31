@@ -337,6 +337,8 @@ function renderJobCard(j) {
           ${
             sanitizeHref(j.post_url)
               ? `<a href="${esc(sanitizeHref(j.post_url))}" target="_blank" rel="noopener" class="ext-link" data-stop-card="1">Original post ↗</a>`
+              : sanitizeHref(j.linkedin_profile_url)
+              ? `<a href="${esc(sanitizeHref(j.linkedin_profile_url))}" target="_blank" rel="noopener" class="ext-link" data-stop-card="1" title="Direct post permalink was not captured; opens author's LinkedIn profile">Author LinkedIn ↗</a>`
               : ""
           }
         </div>
@@ -352,8 +354,16 @@ async function loadJobs() {
     const wm = $("#jobWorkMode").value || "all";
     const loc = $("#jobLocation").value || "";
     const sort = $("#jobSort").value || "newest";
+    const scopeEl = $("#jobScope");
+    const savedScope = localStorage.getItem("recruitiq_job_scope") || "current";
+    if (scopeEl && !scopeEl.dataset.initialized) {
+      scopeEl.value = savedScope;
+      scopeEl.dataset.initialized = "1";
+    }
+    const scope = (scopeEl && scopeEl.value) || savedScope;
+    const currentOnly = scope !== "all";
     const data = await api(
-      `/api/jobs?q=${encodeURIComponent(q)}&mode=${encodeURIComponent(m)}&work_mode=${encodeURIComponent(wm)}&location=${encodeURIComponent(loc)}&sort=${encodeURIComponent(sort)}`
+      `/api/jobs?q=${encodeURIComponent(q)}&mode=${encodeURIComponent(m)}&work_mode=${encodeURIComponent(wm)}&location=${encodeURIComponent(loc)}&sort=${encodeURIComponent(sort)}&current_search_only=${currentOnly ? "true" : "false"}`
     );
     jobsCache = data;
     $("#jobCount").textContent = `${data.length} record${data.length === 1 ? "" : "s"}`;
@@ -678,6 +688,8 @@ async function showJob(id) {
     const d = await api(`/api/jobs/${id}`);
     const j = d.job;
     const safePostUrl = sanitizeHref(j.post_url);
+    const safeProfileUrl = sanitizeHref(j.linkedin_profile_url);
+    const safeAnyLinkedinUrl = safePostUrl || safeProfileUrl;
     const fields = [
       ["Job title", j.job_title],
       ["Related titles", listText(j.related_titles)],
@@ -706,11 +718,13 @@ async function showJob(id) {
     $("#modalBody").innerHTML = `
       <div class="detail-grid">
         <div class="detail-item" style="grid-column:1/-1">
-          <label>LinkedIn Post URL</label>
+          <label>${safePostUrl ? "LinkedIn Post URL" : "LinkedIn Author Profile URL"}</label>
           <div>${
             safePostUrl
               ? `<a href="${esc(safePostUrl)}" target="_blank" rel="noopener">${esc(safePostUrl)} ↗</a>`
-              : `<span class="muted-inline">Post URL not captured for this post</span>`
+              : safeProfileUrl
+              ? `<a href="${esc(safeProfileUrl)}" target="_blank" rel="noopener">${esc(safeProfileUrl)} ↗</a> <span class="muted-inline" style="font-size:11px">(direct post URL not captured by LinkedIn)</span>`
+              : `<span class="muted-inline">LinkedIn URL not captured for this post</span>`
           }</div>
         </div>
         ${fields
@@ -738,7 +752,7 @@ async function showJob(id) {
                       ${emails.length ? emails.map((e) => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join(", ") : "No email"}
                       ${r.recruiter_company ? ` · ${esc(r.recruiter_company)}` : ""}
                       ${phones.length ? ` · ${esc(phones.join(", "))}` : ""}
-                      ${safePostUrl ? ` · <a href="${esc(safePostUrl)}" target="_blank" rel="noopener">LinkedIn Post ↗</a>` : ""}
+                      ${safeAnyLinkedinUrl ? ` · <a href="${esc(safeAnyLinkedinUrl)}" target="_blank" rel="noopener">${safePostUrl ? "LinkedIn Post" : "LinkedIn Profile"} ↗</a>` : ""}
                     </div>
                   </div>`;
               })
@@ -752,6 +766,7 @@ async function showJob(id) {
           ? d.sources
               .map((s) => {
                 const srcPostUrl = sanitizeHref(s.post_url) || safePostUrl;
+                const srcProfileUrl = sanitizeHref(s.linkedin_profile_url) || safeProfileUrl;
                 return `
                 <div class="evidence-box">
                   <div class="evidence-head">
@@ -759,7 +774,9 @@ async function showJob(id) {
                     ${
                       srcPostUrl
                         ? `<a href="${esc(srcPostUrl)}" target="_blank" rel="noopener">Open LinkedIn Post ↗</a>`
-                        : `<span class="muted-inline">Post URL unavailable</span>`
+                        : srcProfileUrl
+                        ? `<a href="${esc(srcProfileUrl)}" target="_blank" rel="noopener">Open Author Profile ↗</a>`
+                        : `<span class="muted-inline">LinkedIn URL unavailable</span>`
                     }
                   </div>
                   <p>${esc(s.original_content || "No original content recorded.")}</p>
@@ -1020,6 +1037,10 @@ $$(".example").forEach(
 // Filters & search listeners
 ["jobSearch", "jobLocation"].forEach((id) => $("#" + id).addEventListener("input", loadJobs));
 ["jobMode", "jobWorkMode", "jobSort"].forEach((id) => $("#" + id).addEventListener("change", loadJobs));
+$("#jobScope")?.addEventListener("change", (e) => {
+  localStorage.setItem("recruitiq_job_scope", e.target.value || "current");
+  loadJobs();
+});
 
 ["leadSearch", "leadLocation", "leadCategory"].forEach((id) => $("#" + id).addEventListener("input", loadLeads));
 ["leadRole", "leadBuyerStatus", "leadTier", "leadConfidence", "leadSort"].forEach((id) => {
@@ -1265,7 +1286,7 @@ function formatEmailBodyToHtml(body) {
       continue;
     }
     flushBullets();
-    if (headingRe.test(line) || line === "Recruiter Contact Information:" || line === "Original LinkedIn Job Post URL:") {
+    if (headingRe.test(line) || line === "Recruiter Contact Information:" || line === "Original LinkedIn Job Post URL:" || line === "LinkedIn Author Profile URL:") {
       parts.push(`<h4 style="margin:14px 0 6px 0;font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:3px;">${esc(line)}</h4>`);
       continue;
     }
@@ -1294,8 +1315,10 @@ function renderHistoryDraftBadge(post) {
 function openHistoryPostModal(post) {
   $("#modalEyebrow").textContent = "SEARCH HISTORY POST";
   $("#modalTitle").textContent = post.job_title || post.company_name || "Extracted LinkedIn Post";
-  const urlHtml = post.post_url
-    ? `<a href="${esc(post.post_url)}" target="_blank" rel="noopener">${esc(post.post_url)}</a>`
+  const resolvedUrl = sanitizeHref(post.post_url) || sanitizeHref(post.linkedin_profile_url);
+  const urlLabel = sanitizeHref(post.post_url) ? "Post URL" : "Author LinkedIn Profile";
+  const urlHtml = resolvedUrl
+    ? `<a href="${esc(resolvedUrl)}" target="_blank" rel="noopener">${esc(resolvedUrl)}</a>`
     : "—";
   $("#modalBody").innerHTML = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -1307,7 +1330,7 @@ function openHistoryPostModal(post) {
     <div class="detail-grid" style="margin-bottom:12px;">
       <div><strong>Company:</strong> ${esc(post.company_name || "—")}</div>
       <div><strong>Author:</strong> ${esc(post.linkedin_author || "—")}</div>
-      <div style="grid-column:1/-1;"><strong>Post URL:</strong> ${urlHtml}</div>
+      <div style="grid-column:1/-1;"><strong>${urlLabel}:</strong> ${urlHtml}</div>
     </div>
     ${post.error_message ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:6px;background:#fef2f2;color:#991b1b;font-size:12px;"><strong>Note:</strong> ${esc(post.error_message)}</div>` : ""}
     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.55;max-height:380px;overflow:auto;">${esc(post.original_content || "No post content stored.")}</div>
@@ -1363,7 +1386,13 @@ async function loadSearchHistory() {
                       return `<tr data-history-post-id="${esc(p.history_post_id)}">
                         <td>
                           <b>${esc(p.job_title || p.linkedin_author || "Extracted LinkedIn Post")}</b>
-                          ${p.post_url ? `<div><a href="${esc(p.post_url)}" target="_blank" rel="noopener" style="font-size:11px;">LinkedIn Post ↗</a></div>` : ""}
+                          ${
+                            sanitizeHref(p.post_url)
+                              ? `<div><a href="${esc(sanitizeHref(p.post_url))}" target="_blank" rel="noopener" style="font-size:11px;">LinkedIn Post ↗</a></div>`
+                              : sanitizeHref(p.linkedin_profile_url)
+                              ? `<div><a href="${esc(sanitizeHref(p.linkedin_profile_url))}" target="_blank" rel="noopener" style="font-size:11px;">Author LinkedIn ↗</a></div>`
+                              : ""
+                          }
                           ${p.error_message && String(p.draft_status || "").toUpperCase() === "FAILED" ? `<div style="font-size:11px;color:#b91c1c;margin-top:2px;">${esc(p.error_message)}</div>` : ""}
                         </td>
                         <td>${esc(p.company_name || "—")}</td>

@@ -137,13 +137,10 @@ def test_personalized_email_filters_to_relevant_skills_projects_and_renders_html
     assert "Dear Sarah Jenkins," in body
     assert "ROLE-ALIGNED TECHNICAL SUMMARY:" in body
     assert "KEY MATCHING EXPERIENCE & PROJECT HIGHLIGHTS:" in body
-    assert "Core Languages & Frameworks: Python, FastAPI" in body
-    assert "Cloud, Databases & Tools: PostgreSQL, AWS, Docker" in body
-    # Unrelated resume skills/projects/certs must NOT be highlighted
-    assert "COBOL" not in body
-    assert "Ruby" not in body
-    assert "Rails" not in body
-    assert "Photoshop" not in body
+    assert "Core Languages & Frameworks: Python, FastAPI, Ruby, COBOL" in body
+    assert "Cloud, Databases & Tools: PostgreSQL, AWS, Docker, Photoshop" in body
+    assert "whose background in Python, FastAPI, PostgreSQL, AWS directly aligns" in body
+    # Unrelated legacy projects/certs must NOT be highlighted
     assert "PrintCo" not in body
     assert "Photo Collage App" not in body
     assert "Async Billing API" in body
@@ -167,6 +164,78 @@ def test_personalized_email_filters_to_relevant_skills_projects_and_renders_html
     assert "text/plain" in content_types
     assert "text/html" in content_types
     assert "application/pdf" in content_types
+
+
+def test_single_skill_jd_backfills_minimum_core_technologies_and_deduplicates_intro():
+    candidate_json = {
+        "candidate": {
+            "full_name": "Saksham Patel",
+            "email": "patelsaksham03@example.com",
+            "phone": "+1 (480) 791-6799",
+            "linkedin_url": "https://www.linkedin.com/in/saksham-patel",
+            "current_location": "Phoenix, AZ",
+            "relocation_preference": "Yes",
+            "work_authorization": "OPT",
+            "availability": "Immediate",
+            "total_experience": 1.5,
+        },
+        "professional_profile": {
+            "primary_domain": "Software & Data Engineering",
+            "current_job_title": "Data Engineer Intern",
+            "programming_languages": ["SQL", "Python", "Java"],
+            "frameworks": ["FastAPI", "React"],
+            "cloud_platforms": ["AWS"],
+            "databases": ["SQL", "MySQL", "PostgreSQL"],
+            "tools": ["Git", "Docker"],
+        },
+        "employment_history": [
+            {
+                "job_title": "Data Engineer Intern",
+                "company": "Acme Data",
+                "duration": "2025",
+                "responsibilities": ["Built SQL ETL pipelines in Python."],
+                "technologies_used": ["SQL", "Python", "PostgreSQL", "AWS"],
+            }
+        ],
+        "projects": [
+            {
+                "project_name": "Analytics Dashboard",
+                "description": "End-to-end analytics app with FastAPI and MySQL.",
+                "technologies": ["Python", "FastAPI", "MySQL", "Docker"],
+            }
+        ],
+    }
+    ctx = {
+        "job_title": "Junior SQL Developer",
+        "location": "USA",
+        "recruiter_name": "E MADHU SUDHAN",
+        "recruiter_email": "madhu@example.com",
+        "required_skills": "SQL",
+        "original_content": "Immediate Hiring | Junior SQL Developer | Required Skills: SQL",
+    }
+    result = generate_personalized_email(
+        email_type="RECRUITER_SUBMISSION",
+        tone="professional",
+        opportunity_context=ctx,
+        user_profile={"full_name": "Recruiter", "company_name": "JP IT Staffing", "email": "rec@jpitstaffing.com"},
+        candidate_json=candidate_json,
+        match_result={"matching_skills": ["SQL"], "overall_score": 80},
+        sender_work_email="rec@jpitstaffing.com",
+    )
+    body = result["body"]
+    # Intro must not repeat "SQL, SQL"
+    assert "SQL, SQL" not in body
+    # Both technical summary lines must include at least 4 verified technologies (JD match + resume/project backfill)
+    core_line = next(line for line in body.splitlines() if "Core Languages & Frameworks:" in line)
+    cloud_line = next(line for line in body.splitlines() if "Cloud, Databases & Tools:" in line)
+    core_items = [x.strip() for x in core_line.split(":", 1)[1].split(",") if x.strip()]
+    cloud_items = [x.strip() for x in cloud_line.split(":", 1)[1].split(",") if x.strip()]
+    assert len(core_items) >= 4, core_line
+    assert len(cloud_items) >= 4, cloud_line
+    assert core_items[0] == "SQL"
+    assert "Python" in core_items
+    assert "AWS" in cloud_items
+    assert "MySQL" in cloud_items
 
 
 def test_search_history_persistence_duplicates_and_failed_extractions(monkeypatch, tmp_path):
